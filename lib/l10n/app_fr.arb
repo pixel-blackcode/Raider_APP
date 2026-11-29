@@ -2074,5 +2074,7 @@
   "legalTerms": "Conditions d'utilisation",
   "legalContact": "Contact",
   "signUpAccept": "J'ai 16 ans ou plus et j'accepte les conditions d'utilisation (tolérance zéro pour les contenus abusifs) et la politique de confidentialité.",
-  "signUpMustAccept": "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité."
+  "signUpMustAccept": "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.",
+  "guideTitle": "Guide d'utilisation",
+  "guideSubtitle": "Toutes les fonctionnalités expliquées pas à pas"
 }

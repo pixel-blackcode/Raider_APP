@@ -3665,4 +3665,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signUpMustAccept =>
       'Cochez la case pour accepter les conditions d\'utilisation et la politique de confidentialité.';
+
+  @override
+  String get guideTitle => 'Guide d\'utilisation';
+
+  @override
+  String get guideSubtitle => 'Toutes les fonctionnalités expliquées pas à pas';
 }

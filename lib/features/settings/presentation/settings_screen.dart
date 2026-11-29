@@ -100,6 +100,16 @@ class SettingsScreen extends ConsumerWidget {
           ),
           SectionHeader(title: l10n.feedbackSection),
           ListTile(
+            key: const Key('settings-guide'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.menu_book_outlined),
+            title: Text(l10n.guideTitle),
+            subtitle: Text(l10n.guideSubtitle),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () =>
+                ref.read(externalActionsProvider).openUrl(AppConfig.guideUrl),
+          ),
+          ListTile(
             key: const Key('settings-feedback'),
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.feedback_outlined),

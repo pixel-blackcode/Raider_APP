@@ -71,6 +71,7 @@ class AppConfig {
   static const legalBaseUrl = 'https://pixel-blackcode.github.io/Raider_APP';
   static const privacyPolicyUrl = '$legalBaseUrl/confidentialite.html';
   static const termsUrl = '$legalBaseUrl/conditions.html';
+  static const guideUrl = '$legalBaseUrl/guide.html';
   static const contactEmail = 'mabikajoel2@gmail.com';
 
   /// Adresse de retour des liens envoyés par e-mail (confirmation,

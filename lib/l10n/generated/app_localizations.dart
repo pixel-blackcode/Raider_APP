@@ -6279,6 +6279,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cochez la case pour accepter les conditions d\'utilisation et la politique de confidentialité.'**
   String get signUpMustAccept;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Guide d\'utilisation'**
+  String get guideTitle;
+
+  /// No description provided for @guideSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les fonctionnalités expliquées pas à pas'**
+  String get guideSubtitle;
 }
 
 class _AppLocalizationsDelegate
