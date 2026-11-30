@@ -11,6 +11,7 @@ analyzer:
     - lib/l10n/generated/**
     - android/**
     - ios/**
+    - web/**
   errors:
     missing_required_param: error
     missing_return: error

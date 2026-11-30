@@ -75,7 +75,7 @@ class SupabaseAuthRepository implements AuthRepository {
         password: password,
         // Suggestions utilisées par le trigger de création du profil.
         data: {'display_name': displayName.trim(), 'username': username},
-        emailRedirectTo: AppConfig.authRedirectUri,
+        emailRedirectTo: AppConfig.authRedirectTarget,
       );
       return response.session != null
           ? SignUpOutcome.signedIn
@@ -108,7 +108,7 @@ class SupabaseAuthRepository implements AuthRepository {
     try {
       await _auth.resetPasswordForEmail(
         email.trim(),
-        redirectTo: AppConfig.authRedirectUri,
+        redirectTo: AppConfig.authRedirectTarget,
       );
     } catch (error) {
       final failure = AppException.from(error);

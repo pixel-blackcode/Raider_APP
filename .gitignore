@@ -64,3 +64,4 @@ app.*.map.json
 /supabase/.branches/
 /supabase/.temp/
 admin_web/config.js
+admin_web/app/

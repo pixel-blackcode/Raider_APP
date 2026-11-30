@@ -12,6 +12,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 enum AppEnvironment {
   development('dev'),
   staging('staging'),
@@ -79,6 +81,15 @@ class AppConfig {
   /// Authentication → URL Configuration → Redirect URLs.
   static const authRedirectScheme = 'com.ridergroup.ridergroup';
   static const authRedirectUri = '$authRedirectScheme://auth-callback';
+
+  /// Retour des liens d'e-mail : l'application installée, ou la page de la
+  /// version web (PWA) qui les a demandés.
+  static String get authRedirectTarget => kIsWeb
+      ? Uri.base
+            .replace(query: '', fragment: '')
+            .toString()
+            .replaceAll(RegExp(r'[?#]+$'), '')
+      : authRedirectUri;
 
   /// Version installée (identifiant court du commit, fourni par la CI) :
   /// permet de vérifier qu'on teste bien le dernier APK.
