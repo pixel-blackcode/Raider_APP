@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/messages/data/messaging_providers.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/presentation/choose_city_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'rider_nav_bar.dart';
 
@@ -16,6 +18,11 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final unread = ref.watch(unreadTotalProvider);
+    // Ville obligatoire (D-74) : demandée une fois, avant tout le reste.
+    final profile = ref.watch(myProfileProvider).value;
+    if (profile != null && (profile.city ?? '').trim().isEmpty) {
+      return ChooseCityScreen(profile: profile);
+    }
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: RiderNavBar(

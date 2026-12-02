@@ -40,6 +40,8 @@ String describeError(BuildContext context, Object error) {
     'invalid_state' => l10n.errorInvalidState,
     'already_active' => l10n.errorSoloAlreadyActive,
     'account_suspended' => l10n.errorAccountSuspended,
+    'account_too_new' => l10n.errorAccountTooNew,
+    'weekly_listing_limit' => l10n.errorWeeklyListingLimit,
     'invitations_disabled' => l10n.errorInvitationsDisabled,
     'owns_clubs_with_members' => l10n.errorOwnsClubsWithMembers,
     'same_password' => l10n.errorSamePassword,

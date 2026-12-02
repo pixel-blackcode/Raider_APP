@@ -45,6 +45,7 @@ class SupabaseRidesRepository implements RidesRepository {
   Future<List<Ride>> discoverRides({
     String query = '',
     RideDifficulty? difficulty,
+    String? city,
   }) => _guard(() async {
     // Les balades en cours restent listées pendant 12 h après leur départ.
     final since = _clock().toUtc().subtract(const Duration(hours: 12));
@@ -56,6 +57,8 @@ class SupabaseRidesRepository implements RidesRepository {
     if (difficulty != null) {
       request = request.eq('difficulty', difficulty.dbValue);
     }
+    // Ville de départ (forme officielle côté serveur, D-74).
+    if (city != null) request = request.eq('city', city);
     final q = sanitizeQuery(query);
     if (q.isNotEmpty) {
       request = request.or(

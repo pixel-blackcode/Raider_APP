@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/errors/error_messages.dart';
+import '../../../core/geo/city_filter.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/backend_status_card.dart';
@@ -126,6 +127,10 @@ class _UpcomingTabState extends ConsumerState<_UpcomingTab> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
+              const Padding(
+                padding: EdgeInsets.only(right: AppSpacing.sm),
+                child: CityFilterButton(),
+              ),
               for (final difficulty in RideDifficulty.values)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),

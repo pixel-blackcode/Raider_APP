@@ -483,6 +483,7 @@ FakeProfileRepository verifiedProfiles() => FakeProfileRepository([
     id: alice.id,
     username: alice.username,
     displayName: alice.displayName,
+    city: alice.city,
     verifiedAt: DateTime(2026),
     verifiedUntil: DateTime.now().add(const Duration(days: 200)),
   ),

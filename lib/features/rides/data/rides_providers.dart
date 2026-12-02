@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/backend/backend_providers.dart';
+import '../../../core/geo/city_filter.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../clubs/data/clubs_providers.dart';
 import '../../clubs/domain/club.dart';
@@ -46,6 +47,7 @@ final discoverRidesProvider = FutureProvider.autoDispose<List<Ride>>((
   return repository.discoverRides(
     query: search.query,
     difficulty: search.difficulty,
+    city: ref.watch(browseCityProvider),
   );
 });
 

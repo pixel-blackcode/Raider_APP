@@ -562,6 +562,9 @@ class FakePhotoPicker implements PhotoPicker {
 /// machine à états et les refus visibles du serveur pour tester l'interface ;
 /// les règles de sécurité réelles sont testées en SQL (05_rides_test.sql).
 class FakeRidesRepository implements RidesRepository {
+  /// Villes demandées à discoverRides (null : toute la RDC).
+  final discoverCities = <String?>[];
+
   FakeRidesRepository({required this.currentUserId, this.profiles = const {}});
 
   String currentUserId;
@@ -663,8 +666,10 @@ class FakeRidesRepository implements RidesRepository {
   Future<List<Ride>> discoverRides({
     String query = '',
     RideDifficulty? difficulty,
+    String? city,
   }) async {
     final q = query.toLowerCase();
+    discoverCities.add(city);
     return rides.values
         .where(
           (r) =>
@@ -673,6 +678,7 @@ class FakeRidesRepository implements RidesRepository {
               r.status != RideStatus.draft,
         )
         .where((r) => difficulty == null || r.difficulty == difficulty)
+        .where((r) => city == null || r.city == city)
         .where(
           (r) =>
               q.isEmpty ||

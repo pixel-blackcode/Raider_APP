@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/city_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/domain/auth_validators.dart';
 import '../data/profile_repository.dart';
@@ -117,7 +118,7 @@ class _EditProfileFormState extends ConsumerState<_EditProfileForm> {
                 : l10n.validationUsername,
           ),
           const SizedBox(height: AppSpacing.md),
-          TextFormField(
+          CityField(
             controller: _city,
             maxLength: 80,
             decoration: InputDecoration(labelText: l10n.fieldCity),

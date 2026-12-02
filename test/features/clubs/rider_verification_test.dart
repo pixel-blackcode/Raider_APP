@@ -61,6 +61,7 @@ void main() {
       id: 'bob',
       username: 'bob',
       displayName: 'Bob',
+      city: 'Kinshasa',
       verifiedAt: DateTime(2026),
       verifiedUntil: DateTime.now().add(const Duration(days: 200)),
     );
@@ -115,6 +116,7 @@ void main() {
           id: 'alice',
           username: 'alice',
           displayName: 'Alice',
+          city: 'Kinshasa',
           verifiedAt: DateTime(2026),
           verifiedUntil: DateTime.now().add(const Duration(days: 200)),
         ),

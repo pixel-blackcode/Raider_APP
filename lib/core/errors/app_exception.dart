@@ -106,6 +106,8 @@ class AppException implements Exception {
     'conversation_not_found',
     'already_active',
     'account_suspended',
+    'account_too_new',
+    'weekly_listing_limit',
   };
 
   static String _authCode(AuthException error) {

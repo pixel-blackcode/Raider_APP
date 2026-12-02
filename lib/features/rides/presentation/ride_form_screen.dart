@@ -9,6 +9,7 @@ import '../../../core/media/media_repository.dart';
 import '../../../core/media/photo_picker.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/city_field.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -417,11 +418,10 @@ class _RideFormState extends ConsumerState<_RideForm> {
             onChanged: (v) => setState(() => _zone = v ?? _zone),
           ),
           SectionHeader(title: l10n.rideSectionWhere),
-          TextFormField(
-            key: const Key('ride-field-city'),
+          CityField(
+            fieldKey: const Key('ride-field-city'),
             controller: _city,
             maxLength: 80,
-            textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(labelText: l10n.fieldCity),
             validator: (v) => _lengthValidator(v, 2, 80, l10n.validationCity),
           ),

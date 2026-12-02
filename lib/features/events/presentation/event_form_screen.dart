@@ -8,6 +8,7 @@ import '../../../core/geo/point_picker.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/client_ref.dart';
 import '../../../core/widgets/async_value_view.dart';
+import '../../../core/widgets/city_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../community/presentation/community_ui.dart';
 import '../data/events_repository.dart';
@@ -170,8 +171,8 @@ class _EventFormState extends ConsumerState<_EventForm> {
             decoration: InputDecoration(labelText: l10n.eventFieldPlace),
             validator: (v) => len(v, 2, 160),
           ),
-          TextFormField(
-            key: const Key('event-city'),
+          CityField(
+            fieldKey: const Key('event-city'),
             controller: _city,
             maxLength: 80,
             decoration: InputDecoration(labelText: l10n.eventFieldCity),

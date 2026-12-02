@@ -6291,6 +6291,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Toutes les fonctionnalités expliquées pas à pas'**
   String get guideSubtitle;
+
+  /// No description provided for @cityAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute la RDC'**
+  String get cityAll;
+
+  /// No description provided for @cityMine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ma ville · {city}'**
+  String cityMine(String city);
+
+  /// No description provided for @chooseCityTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans quelle ville roulez-vous ?'**
+  String get chooseCityTitle;
+
+  /// No description provided for @chooseCityBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les balades, événements et annonces de votre ville s\'afficheront en premier. Vous pourrez toujours voir toute la RDC, et changer de ville dans votre profil.'**
+  String get chooseCityBody;
+
+  /// No description provided for @chooseCityOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre ville'**
+  String get chooseCityOther;
+
+  /// No description provided for @chooseCityRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez votre ville.'**
+  String get chooseCityRequired;
+
+  /// No description provided for @errorAccountTooNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte doit avoir au moins 7 jours pour publier une annonce.'**
+  String get errorAccountTooNew;
+
+  /// No description provided for @errorWeeklyListingLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Limite atteinte : 5 nouvelles annonces par semaine sans profil vérifié. Faites vérifier votre profil pour vendre davantage.'**
+  String get errorWeeklyListingLimit;
+
+  /// No description provided for @listingMotoVerifiedOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'La vente de motos est réservée aux motards vérifiés.'**
+  String get listingMotoVerifiedOnly;
+
+  /// No description provided for @listingSellerNotVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vendeur non vérifié'**
+  String get listingSellerNotVerified;
+
+  /// No description provided for @listingScamWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne payez jamais d\'avance : voyez l\'objet et le vendeur avant de payer.'**
+  String get listingScamWarning;
 }
 
 class _AppLocalizationsDelegate

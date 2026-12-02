@@ -9,6 +9,7 @@ abstract interface class RidesRepository {
   Future<List<Ride>> discoverRides({
     String query = '',
     RideDifficulty? difficulty,
+    String? city,
   });
 
   /// Balades organisées ou rejointes (y compris brouillons et passées).

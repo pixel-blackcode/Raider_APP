@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/geo/city_filter.dart';
+import '../../../core/geo/drc_cities.dart';
 import '../../../core/media/media_repository.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
@@ -27,11 +29,20 @@ class _ShopsScreenState extends ConsumerState<ShopsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final shops = ref.watch(shopSearchProvider(_query));
+    final city = ref.watch(browseCityProvider);
+    final shops = ref
+        .watch(shopSearchProvider(_query))
+        .whenData(
+          (list) => [
+            for (final s in list)
+              if (city == null || sameCity(s.city, city)) s,
+          ],
+        );
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.shopsTitle),
         actions: [
+          const CityFilterButton(),
           TextButton.icon(
             key: const Key('shops-mine'),
             onPressed: () => context.push(AppRoutes.myShop),

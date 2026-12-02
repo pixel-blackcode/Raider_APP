@@ -4,14 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/errors/error_messages.dart';
+import '../../../core/geo/city_filter.dart';
 import '../../../core/media/media_repository.dart';
 import '../../../core/media/photo_picker.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/client_ref.dart';
+import '../../../core/widgets/city_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../community/presentation/community_ui.dart';
+import '../../profile/data/profile_repository.dart';
 import '../data/marketplace_providers.dart';
 import '../data/marketplace_repository.dart';
 import '../domain/marketplace.dart';
@@ -43,7 +46,9 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
   final _title = TextEditingController();
   final _description = TextEditingController();
   final _price = TextEditingController();
-  final _city = TextEditingController(text: 'Kinshasa');
+  late final _city = TextEditingController(
+    text: ref.read(myCityProvider) ?? '',
+  );
   final _area = TextEditingController();
   ListingCategory _category = ListingCategory.parts;
   ListingCondition _condition = ListingCondition.good;
@@ -180,6 +185,7 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final verified = ref.watch(myProfileProvider).value?.isVerified ?? false;
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<RiderColors>()!;
@@ -274,10 +280,21 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                     initialValue: _category,
                     decoration: InputDecoration(
                       labelText: l10n.listingCategory,
+                      // Vente de motos réservée aux motards vérifiés (D-75).
+                      helperText: verified
+                          ? null
+                          : l10n.listingMotoVerifiedOnly,
                     ),
                     items: [
                       for (final c in ListingCategory.values)
-                        DropdownMenuItem(value: c, child: Text(c.label(l10n))),
+                        DropdownMenuItem(
+                          value: c,
+                          enabled:
+                              verified ||
+                              c != ListingCategory.motorcycle ||
+                              _category == ListingCategory.motorcycle,
+                          child: Text(c.label(l10n)),
+                        ),
                     ],
                     onChanged: (v) =>
                         setState(() => _category = v ?? _category),
@@ -358,8 +375,8 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                     onChanged: (v) =>
                         setState(() => _condition = v ?? _condition),
                   ),
-                  TextFormField(
-                    key: const Key('listing-city'),
+                  CityField(
+                    fieldKey: const Key('listing-city'),
                     controller: _city,
                     maxLength: 80,
                     decoration: InputDecoration(labelText: l10n.listingCity),

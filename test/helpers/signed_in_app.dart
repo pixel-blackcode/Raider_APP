@@ -33,9 +33,24 @@ import 'package:rider_group/features/sos/data/sos_repository.dart';
 import 'fakes.dart';
 import 'pump_app.dart';
 
-const alice = Profile(id: 'alice', username: 'alice', displayName: 'Alice');
-const bob = Profile(id: 'bob', username: 'bob', displayName: 'Bob');
-const carol = Profile(id: 'carol', username: 'carol', displayName: 'Carol');
+const alice = Profile(
+  id: 'alice',
+  username: 'alice',
+  displayName: 'Alice',
+  city: 'Kinshasa',
+);
+const bob = Profile(
+  id: 'bob',
+  username: 'bob',
+  displayName: 'Bob',
+  city: 'Kinshasa',
+);
+const carol = Profile(
+  id: 'carol',
+  username: 'carol',
+  displayName: 'Carol',
+  city: 'Lubumbashi',
+);
 
 final testProfiles = {
   for (final p in [alice, bob, carol]) p.id: p,

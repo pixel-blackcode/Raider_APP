@@ -256,7 +256,12 @@ class _ListingBodyState extends ConsumerState<_ListingBody> {
                     ],
                   ],
                 ),
-                subtitle: Text(l10n.listingSeller),
+                subtitle: Text(
+                  l.sellerVerified
+                      ? l10n.listingSeller
+                      : '${l10n.listingSeller} · ${l10n.listingSellerNotVerified}',
+                  key: const Key('listing-seller-status'),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.rider(l.sellerId)),
               ),
@@ -297,6 +302,23 @@ class _ListingBodyState extends ConsumerState<_ListingBody> {
                   label: Text(l10n.reportAction),
                 ),
                 Text(l10n.marketSafety, style: theme.textTheme.bodySmall),
+                if (!l.sellerVerified)
+                  Card(
+                    key: const Key('listing-scam-warning'),
+                    color: theme.colorScheme.errorContainer,
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.warning_amber_rounded,
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                      title: Text(
+                        l10n.listingScamWarning,
+                        style: TextStyle(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ),
               ] else ...[
                 if (l.sellerVerified) ...[
                   OutlinedButton.icon(

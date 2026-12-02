@@ -3671,4 +3671,44 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guideSubtitle => 'Toutes les fonctionnalités expliquées pas à pas';
+
+  @override
+  String get cityAll => 'Toute la RDC';
+
+  @override
+  String cityMine(String city) {
+    return 'Ma ville · $city';
+  }
+
+  @override
+  String get chooseCityTitle => 'Dans quelle ville roulez-vous ?';
+
+  @override
+  String get chooseCityBody =>
+      'Les balades, événements et annonces de votre ville s\'afficheront en premier. Vous pourrez toujours voir toute la RDC, et changer de ville dans votre profil.';
+
+  @override
+  String get chooseCityOther => 'Autre ville';
+
+  @override
+  String get chooseCityRequired => 'Indiquez votre ville.';
+
+  @override
+  String get errorAccountTooNew =>
+      'Votre compte doit avoir au moins 7 jours pour publier une annonce.';
+
+  @override
+  String get errorWeeklyListingLimit =>
+      'Limite atteinte : 5 nouvelles annonces par semaine sans profil vérifié. Faites vérifier votre profil pour vendre davantage.';
+
+  @override
+  String get listingMotoVerifiedOnly =>
+      'La vente de motos est réservée aux motards vérifiés.';
+
+  @override
+  String get listingSellerNotVerified => 'Vendeur non vérifié';
+
+  @override
+  String get listingScamWarning =>
+      'Ne payez jamais d\'avance : voyez l\'objet et le vendeur avant de payer.';
 }

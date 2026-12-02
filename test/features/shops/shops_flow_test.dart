@@ -24,6 +24,7 @@ final verifiedAlice = Profile(
   id: 'alice',
   username: 'alice',
   displayName: 'Alice',
+  city: 'Kinshasa',
   verifiedAt: DateTime(2026),
   verifiedUntil: DateTime.now().add(const Duration(days: 200)),
 );

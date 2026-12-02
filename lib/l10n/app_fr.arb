@@ -2076,5 +2076,23 @@
   "signUpAccept": "J'ai 16 ans ou plus et j'accepte les conditions d'utilisation (tolérance zéro pour les contenus abusifs) et la politique de confidentialité.",
   "signUpMustAccept": "Cochez la case pour accepter les conditions d'utilisation et la politique de confidentialité.",
   "guideTitle": "Guide d'utilisation",
-  "guideSubtitle": "Toutes les fonctionnalités expliquées pas à pas"
+  "guideSubtitle": "Toutes les fonctionnalités expliquées pas à pas",
+  "cityAll": "Toute la RDC",
+  "cityMine": "Ma ville · {city}",
+  "@cityMine": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseCityTitle": "Dans quelle ville roulez-vous ?",
+  "chooseCityBody": "Les balades, événements et annonces de votre ville s'afficheront en premier. Vous pourrez toujours voir toute la RDC, et changer de ville dans votre profil.",
+  "chooseCityOther": "Autre ville",
+  "chooseCityRequired": "Indiquez votre ville.",
+  "errorAccountTooNew": "Votre compte doit avoir au moins 7 jours pour publier une annonce.",
+  "errorWeeklyListingLimit": "Limite atteinte : 5 nouvelles annonces par semaine sans profil vérifié. Faites vérifier votre profil pour vendre davantage.",
+  "listingMotoVerifiedOnly": "La vente de motos est réservée aux motards vérifiés.",
+  "listingSellerNotVerified": "Vendeur non vérifié",
+  "listingScamWarning": "Ne payez jamais d'avance : voyez l'objet et le vendeur avant de payer."
 }

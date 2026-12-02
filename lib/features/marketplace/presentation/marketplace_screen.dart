@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/geo/city_filter.dart';
 import '../../../core/media/media_repository.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -135,6 +136,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
       appBar: AppBar(
         title: Text(l10n.marketplaceTitle),
         actions: [
+          const CityFilterButton(),
           IconButton(
             key: const Key('marketplace-shops'),
             tooltip: l10n.shopsTitle,
