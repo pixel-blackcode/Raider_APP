@@ -7,16 +7,24 @@ create schema if not exists tests;
 grant usage on schema tests to anon, authenticated;
 
 -- Crée un utilisateur auth (le trigger crée son profil). Retourne son id.
+-- Le compte est daté d'il y a 30 jours (règle des 7 jours d'ancienneté pour
+-- vendre, D-75) ; tests.make_new(nom) le rend récent.
 create or replace function tests.create_user(p_name text, p_meta jsonb default null)
 returns uuid
-language sql
+language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  created uuid;
+begin
   insert into auth.users (email, raw_user_meta_data)
   values (p_name || '@test.local',
           coalesce(p_meta, jsonb_build_object('username', p_name, 'display_name', initcap(p_name))))
-  returning id;
+  returning id into created;
+  update public.profiles set created_at = now() - interval '30 days' where id = created;
+  return created;
+end;
 $$;
 
 create or replace function tests.uid(p_name text)
