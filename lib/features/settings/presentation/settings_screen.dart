@@ -9,6 +9,7 @@ import '../../../core/sound/alert_sound.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_mode_controller.dart';
 import '../../../core/widgets/backend_status_card.dart';
+import '../../../core/widgets/developer_signature.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -132,6 +133,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
           SectionHeader(title: l10n.settingsAbout),
           Text(l10n.settingsAboutBody),
+          const SizedBox(height: AppSpacing.sm),
+          const DeveloperSignature(onDark: false),
           ListTile(
             key: const Key('settings-privacy'),
             contentPadding: EdgeInsets.zero,

@@ -74,6 +74,7 @@ const TEXTS: Record<string, (d: Record<string, string>) => [string, string]> = {
   ride_started: (d) => ["Balade démarrée", `« ${d.ride} » a démarré`],
   ride_cancelled: (d) => ["Balade annulée", `« ${d.ride} » est annulée`],
   ride_finished: (d) => ["Balade terminée", `« ${d.ride} » est terminée`],
+  ride_expired: (d) => ["Balade expirée", `« ${d.ride} » n'a pas été démarrée à la date prévue`],
   club_join_request: (d) => ["Demande d'adhésion", `${d.who} veut rejoindre ${d.club}`],
   club_request_approved: (d) => ["Bienvenue !", `Vous avez rejoint ${d.club}`],
   club_invitation: (d) => ["Invitation", `${d.who} vous invite dans ${d.club}`],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,13 +47,20 @@ class ChatOutbox extends Notifier<Map<String, OutgoingMessage>> {
 
   void _put(OutgoingMessage m) => state = {...state, m.clientRef: m};
 
-  Future<void> send(String conversationId, String body) async {
+  Future<void> send(
+    String conversationId,
+    String body, {
+    String? mediaPath,
+    Uint8List? preview,
+  }) async {
     final m = OutgoingMessage(
       clientRef: newClientRef(),
       conversationId: conversationId,
       body: body,
       state: OutgoingState.sending,
       createdAt: DateTime.now().toUtc(),
+      mediaPath: mediaPath,
+      preview: preview,
     );
     _put(m);
     await _transmit(m);
@@ -72,7 +80,7 @@ class ChatOutbox extends Notifier<Map<String, OutgoingMessage>> {
       final repo = ref.read(messagingRepositoryProvider);
       if (repo == null) throw StateError('backend');
       final saved = await repo
-          .send(m.conversationId, m.body, m.clientRef)
+          .send(m.conversationId, m.body, m.clientRef, mediaPath: m.mediaPath)
           .timeout(const Duration(seconds: 20));
       _put(m.copyWith(state: OutgoingState.sent, message: saved));
     } catch (error) {

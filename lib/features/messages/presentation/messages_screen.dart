@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
-import '../../../core/media/media_repository.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/remote_avatar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../community/presentation/community_ui.dart';
 import '../data/messaging_providers.dart';
 import '../domain/messaging.dart';
+import 'conversation_avatar.dart';
 
 /// Boîte de réception : conversations privées, de groupe et de balade.
 class MessagesScreen extends ConsumerWidget {
@@ -59,25 +58,8 @@ class _ConversationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final media = ref.watch(mediaRepositoryProvider);
     final unread = c.unreadCount > 0;
-    final leading = switch (c.kind) {
-      ConversationKind.direct => RemoteAvatar(
-        label: c.title,
-        radius: 24,
-        image: media?.imageProvider(MediaBucket.avatars, c.otherAvatar),
-      ),
-      ConversationKind.group => CircleAvatar(
-        radius: 24,
-        backgroundColor: theme.colorScheme.secondaryContainer,
-        child: const Icon(Icons.groups),
-      ),
-      ConversationKind.ride => CircleAvatar(
-        radius: 24,
-        backgroundColor: theme.colorScheme.primaryContainer,
-        child: const Icon(Icons.route),
-      ),
-    };
+    final leading = ConversationAvatar(c: c);
     return ListTile(
       key: Key('conv-${c.id}'),
       minVerticalPadding: AppSpacing.sm,
@@ -89,7 +71,11 @@ class _ConversationTile extends ConsumerWidget {
         style: theme.textTheme.titleMedium,
       ),
       subtitle: Text(
-        c.lastMessage ?? l10n.chatNoMessages,
+        c.lastIsPhoto
+            ? (c.lastMessage == null
+                  ? l10n.chatPhoto
+                  : '${l10n.chatPhoto} · ${c.lastMessage}')
+            : c.lastMessage ?? l10n.chatNoMessages,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(

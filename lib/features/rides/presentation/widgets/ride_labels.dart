@@ -15,6 +15,7 @@ extension RideStatusLabel on Ride {
       RideStatus.inProgress => l10n.rideStatusInProgress,
       RideStatus.finished => l10n.rideStatusFinished,
       RideStatus.cancelled => l10n.rideStatusCancelled,
+      RideStatus.expired => l10n.rideStatusExpired,
     };
     return status == RideStatus.inProgress && joinsLocked
         ? '$base · ${l10n.rideJoinsClosed}'
@@ -31,6 +32,7 @@ extension RideStatusLabel on Ride {
       RideStatus.inProgress => scheme.primary,
       RideStatus.finished => colors.stale,
       RideStatus.cancelled => colors.sos,
+      RideStatus.expired => colors.stale,
     };
   }
 

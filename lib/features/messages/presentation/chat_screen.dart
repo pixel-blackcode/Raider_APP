@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/errors/error_messages.dart';
+import '../../../core/media/media_repository.dart';
 import '../../../core/media/photo_picker.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/dialogs.dart';
+import '../../../core/widgets/photo_viewer.dart';
+import '../../../core/widgets/remote_avatar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../community/domain/community.dart';
@@ -16,6 +19,7 @@ import '../data/chat_wallpaper.dart';
 import '../data/messaging_providers.dart';
 import '../data/messaging_repository.dart';
 import '../domain/messaging.dart';
+import 'conversation_avatar.dart';
 
 /// Une conversation. Un message n'est affiché « envoyé » qu'après réponse
 /// du serveur ; un échec reste visible avec « Réessayer ».
@@ -35,6 +39,52 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   late final _text = TextEditingController(text: widget.initialText);
   int _seen = -1;
+  var _uploading = false;
+  var _hasText = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _hasText = _text.text.trim().isNotEmpty;
+    _text.addListener(() {
+      final has = _text.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
+    });
+  }
+
+  /// Photo (avec le texte saisi comme légende) : envoyée dans le stockage de
+  /// la conversation, puis comme message.
+  Future<void> _sendPhoto() async {
+    final media = ref.read(mediaRepositoryProvider);
+    if (media == null || _uploading) return;
+    try {
+      final image = await ref
+          .read(photoPickerProvider)
+          .pick(maxDimension: 1600);
+      if (image == null) return;
+      setState(() => _uploading = true);
+      final path = await media.upload(
+        MediaBucket.messageMedia,
+        folder: widget.conversationId,
+        baseName: 'photo',
+        image: image,
+      );
+      final caption = _text.text.trim();
+      _text.clear();
+      await ref
+          .read(chatOutboxProvider.notifier)
+          .send(
+            widget.conversationId,
+            caption,
+            mediaPath: path,
+            preview: image.bytes,
+          );
+    } catch (error) {
+      if (mounted) showSnack(context, describeError(context, error));
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -176,10 +226,39 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          (summary?.title.isNotEmpty ?? false)
-              ? summary!.title
-              : l10n.chatTitle,
+        titleSpacing: 0,
+        title: InkWell(
+          key: const Key('chat-header'),
+          borderRadius: BorderRadius.circular(12),
+          onTap: summary == null
+              ? null
+              : switch (summary.kind) {
+                  ConversationKind.direct when summary.otherUserId != null =>
+                    () => context.push(AppRoutes.rider(summary!.otherUserId!)),
+                  ConversationKind.ride when summary.rideId != null =>
+                    () => context.push(AppRoutes.ride(summary!.rideId!)),
+                  _ => null,
+                },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                if (summary != null) ...[
+                  ConversationAvatar(c: summary, radius: 18),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Expanded(
+                  child: Text(
+                    (summary?.title.isNotEmpty ?? false)
+                        ? summary!.title
+                        : l10n.chatTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         actions: [
           if (summary != null)
@@ -270,44 +349,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           else
             SafeArea(
               top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('chat-field'),
-                        controller: _text,
-                        minLines: 1,
-                        maxLines: 5,
-                        maxLength: 2000,
-                        textCapitalization: TextCapitalization.sentences,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                        decoration: InputDecoration(
-                          hintText: l10n.chatHint,
-                          counterText: '',
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
-                    IconButton.filled(
-                      key: const Key('chat-send'),
-                      tooltip: l10n.chatSend,
-                      iconSize: 26,
-                      constraints: const BoxConstraints(
-                        minWidth: 52,
-                        minHeight: 52,
-                      ),
-                      onPressed: _send,
-                      icon: const Icon(Icons.send_rounded),
-                    ),
-                  ],
-                ),
+              child: _Composer(
+                controller: _text,
+                uploading: _uploading,
+                hasText: _hasText,
+                onSend: _send,
+                onPhoto: _sendPhoto,
               ),
             ),
         ],
@@ -368,6 +415,19 @@ class _Bubble extends ConsumerWidget {
     } else {
       text = m?.body ?? o!.body;
     }
+    final media = ref.watch(mediaRepositoryProvider);
+    final hasPhoto =
+        !(m?.deleted ?? false) &&
+        !(m?.hidden ?? false) &&
+        ((m?.mediaPath ?? o?.mediaPath) != null);
+    final ImageProvider? photo = !hasPhoto
+        ? null
+        : o?.preview != null
+        ? MemoryImage(o!.preview!)
+        : media?.imageProvider(
+            MediaBucket.messageMedia,
+            m?.mediaPath ?? o?.mediaPath,
+          );
 
     String time(DateTime t) {
       final l = t.toLocal();
@@ -386,7 +446,15 @@ class _Bubble extends ConsumerWidget {
         );
         if (!ok) return;
         try {
-          await ref.read(messagingRepositoryProvider)!.deleteMessage(m.id);
+          final file = await ref
+              .read(messagingRepositoryProvider)!
+              .deleteMessage(m.id);
+          if (file != null) {
+            await ref.read(mediaRepositoryProvider)?.remove(
+              MediaBucket.messageMedia,
+              [file],
+            );
+          }
         } catch (error) {
           if (context.mounted) {
             showSnack(context, describeError(context, error));
@@ -397,42 +465,59 @@ class _Bubble extends ConsumerWidget {
       }
     }
 
-    return Align(
-      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
-        key: Key(m != null ? 'msg-${m.id}' : 'msg-out-${o!.clientRef}'),
-        onLongPress: longPress,
-        onTap: failed
-            ? () => ref.read(chatOutboxProvider.notifier).retry(o!.clientRef)
-            : null,
-        child: Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+    final bubble = GestureDetector(
+      key: Key(m != null ? 'msg-${m.id}' : 'msg-out-${o!.clientRef}'),
+      onLongPress: longPress,
+      onTap: failed
+          ? () => ref.read(chatOutboxProvider.notifier).retry(o!.clientRef)
+          : null,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+        ),
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: bg,
+          border: failed ? Border.all(color: colors.sos, width: 1.5) : null,
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: Radius.circular(mine ? 18 : 4),
+            bottomRight: Radius.circular(mine ? 4 : 18),
           ),
-          margin: const EdgeInsets.symmetric(vertical: 3),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: bg,
-            border: failed ? Border.all(color: colors.sos, width: 1.5) : null,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(18),
-              topRight: const Radius.circular(18),
-              bottomLeft: Radius.circular(mine ? 18 : 4),
-              bottomRight: Radius.circular(mine ? 4 : 18),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showName && !mine && m?.senderName != null)
-                Text(
-                  m!.senderName!,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showName && !mine && m?.senderName != null)
+              Text(
+                m!.senderName!,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            if (photo != null)
+              Padding(
+                padding: EdgeInsets.only(bottom: text.isEmpty ? 0 : 6),
+                child: GestureDetector(
+                  key: Key('msg-photo-${m?.id ?? o!.clientRef}'),
+                  onTap: () => openPhotoViewer(context, images: [photo]),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxHeight: 280,
+                        minWidth: 160,
+                      ),
+                      child: Image(image: photo, fit: BoxFit.cover),
+                    ),
                   ),
                 ),
+              ),
+            if (text.isNotEmpty)
               Text(
                 text,
                 style: theme.textTheme.bodyLarge?.copyWith(
@@ -440,43 +525,180 @@ class _Bubble extends ConsumerWidget {
                   fontStyle: style,
                 ),
               ),
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (o != null && o.state == OutgoingState.sending) ...[
+                  Icon(Icons.schedule, size: 14, color: fg),
+                  const SizedBox(width: 4),
+                  Text(
+                    l10n.chatSending,
+                    key: Key('msg-sending-${o.clientRef}'),
+                    style: TextStyle(fontSize: 12, color: fg),
+                  ),
+                ] else if (failed) ...[
+                  Icon(Icons.error_outline, size: 14, color: colors.sos),
+                  const SizedBox(width: 4),
+                  Text(
+                    l10n.chatFailed,
+                    key: Key('msg-failed-${o!.clientRef}'),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.sos,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ] else
+                  Text(
+                    time(item.at),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: fg.withValues(alpha: 0.8),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    final sender = (showName && !mine) ? m : null;
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: sender?.senderId != null
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                GestureDetector(
+                  onTap: () => context.push(AppRoutes.rider(sender.senderId!)),
+                  child: RemoteAvatar(
+                    label: sender!.senderName ?? '?',
+                    radius: 14,
+                    image: media?.imageProvider(
+                      MediaBucket.avatars,
+                      sender.senderAvatar,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Flexible(child: bubble),
+              ],
+            )
+          : bubble,
+    );
+  }
+}
+
+/// Barre de saisie souple : champ arrondi qui grandit avec le texte,
+/// bouton photo, bouton d'envoi qui n'apparaît qu'avec du texte.
+class _Composer extends StatelessWidget {
+  const _Composer({
+    required this.controller,
+    required this.uploading,
+    required this.hasText,
+    required this.onSend,
+    required this.onPhoto,
+  });
+
+  final TextEditingController controller;
+  final bool uploading;
+  final bool hasText;
+  final VoidCallback onSend;
+  final VoidCallback onPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(26),
+              ),
+              padding: const EdgeInsets.only(left: 4, right: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (o != null && o.state == OutgoingState.sending) ...[
-                    Icon(Icons.schedule, size: 14, color: fg),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.chatSending,
-                      key: Key('msg-sending-${o.clientRef}'),
-                      style: TextStyle(fontSize: 12, color: fg),
-                    ),
-                  ] else if (failed) ...[
-                    Icon(Icons.error_outline, size: 14, color: colors.sos),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.chatFailed,
-                      key: Key('msg-failed-${o!.clientRef}'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colors.sos,
-                        fontWeight: FontWeight.w700,
+                  IconButton(
+                    key: const Key('chat-photo'),
+                    tooltip: l10n.chatAddPhoto,
+                    onPressed: uploading ? null : onPhoto,
+                    icon: uploading
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            Icons.photo_camera_outlined,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      key: const Key('chat-field'),
+                      controller: controller,
+                      minLines: 1,
+                      maxLines: 6,
+                      maxLength: 2000,
+                      textCapitalization: TextCapitalization.sentences,
+                      keyboardType: TextInputType.multiline,
+                      style: theme.textTheme.bodyLarge,
+                      decoration: InputDecoration(
+                        hintText: uploading
+                            ? l10n.chatPhotoSending
+                            : l10n.chatHint,
+                        counterText: '',
+                        isCollapsed: true,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                       ),
                     ),
-                  ] else
-                    Text(
-                      time(item.at),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: fg.withValues(alpha: 0.8),
-                      ),
-                    ),
+                  ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.xs),
+          AnimatedScale(
+            scale: hasText ? 1 : 0.85,
+            duration: const Duration(milliseconds: 150),
+            child: IconButton.filled(
+              key: const Key('chat-send'),
+              tooltip: l10n.chatSend,
+              iconSize: 24,
+              constraints: const BoxConstraints(minWidth: 50, minHeight: 50),
+              style: IconButton.styleFrom(
+                backgroundColor: hasText
+                    ? scheme.primary
+                    : scheme.surfaceContainerHighest,
+                foregroundColor: hasText
+                    ? scheme.onPrimary
+                    : scheme.onSurfaceVariant,
+              ),
+              onPressed: onSend,
+              icon: const Icon(Icons.send_rounded),
+            ),
+          ),
+        ],
       ),
     );
   }

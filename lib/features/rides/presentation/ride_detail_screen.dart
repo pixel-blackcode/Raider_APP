@@ -282,6 +282,13 @@ class _RideDetailBody extends ConsumerWidget {
           ride.bikeTypes.map((t) => t.label(l10n)).join(', '),
         ),
         infoRow(Icons.people_outline, capacity),
+        if (ride.status == RideStatus.expired)
+          InfoCard(
+            key: const Key('ride-expired'),
+            icon: Icons.event_busy_outlined,
+            title: l10n.rideStatusExpired,
+            message: l10n.rideExpiredBody,
+          ),
         if (ride.status == RideStatus.cancelled)
           InfoCard(
             icon: Icons.cancel_outlined,

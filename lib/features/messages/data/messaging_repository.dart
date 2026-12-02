@@ -27,10 +27,12 @@ abstract interface class MessagingRepository {
   Future<ChatMessage> send(
     String conversationId,
     String body,
-    String clientRef,
-  );
+    String clientRef, {
+    String? mediaPath,
+  });
 
-  Future<void> deleteMessage(String messageId);
+  /// Retourne la photo du message (à effacer du stockage), s'il en avait une.
+  Future<String?> deleteMessage(String messageId);
 
   Future<void> markRead(String conversationId);
 
@@ -128,22 +130,24 @@ class SupabaseMessagingRepository implements MessagingRepository {
   Future<ChatMessage> send(
     String conversationId,
     String body,
-    String clientRef,
-  ) => _guard(() async {
+    String clientRef, {
+    String? mediaPath,
+  }) => _guard(() async {
     final row = await _client.rpc<Map<String, dynamic>>(
       'send_message',
       params: {
         'p_conversation_id': conversationId,
         'p_body': body,
         'p_client_ref': clientRef,
+        'p_media_path': ?mediaPath,
       },
     );
     return ChatMessage.fromJson(row);
   });
 
   @override
-  Future<void> deleteMessage(String messageId) => _guard(
-    () => _client.rpc<void>(
+  Future<String?> deleteMessage(String messageId) => _guard(
+    () => _client.rpc<String?>(
       'delete_message',
       params: {'p_message_id': messageId},
     ),

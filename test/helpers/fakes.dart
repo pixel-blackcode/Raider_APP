@@ -1505,9 +1505,10 @@ class FakeMessagingRepository implements MessagingRepository {
   Future<ChatMessage> send(
     String conversationId,
     String body,
-    String clientRef,
-  ) async {
-    calls.add('send:$body');
+    String clientRef, {
+    String? mediaPath,
+  }) async {
+    calls.add(mediaPath == null ? 'send:$body' : 'send-photo:$mediaPath:$body');
     sentRefs.add(clientRef);
     if (sendError != null) throw sendError!;
     for (final m in messages) {
@@ -1520,6 +1521,7 @@ class FakeMessagingRepository implements MessagingRepository {
       body: body,
       clientRef: clientRef,
       createdAt: DateTime.now().toUtc(),
+      mediaPath: mediaPath,
     );
     messages.add(m);
     _changes.add(null);
@@ -1527,8 +1529,9 @@ class FakeMessagingRepository implements MessagingRepository {
   }
 
   @override
-  Future<void> deleteMessage(String messageId) async {
+  Future<String?> deleteMessage(String messageId) async {
     calls.add('delete:$messageId');
+    return null;
   }
 
   @override

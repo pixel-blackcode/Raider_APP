@@ -2094,5 +2094,22 @@
   "errorWeeklyListingLimit": "Limite atteinte : 5 nouvelles annonces par semaine sans profil vérifié. Faites vérifier votre profil pour vendre davantage.",
   "listingMotoVerifiedOnly": "La vente de motos est réservée aux motards vérifiés.",
   "listingSellerNotVerified": "Vendeur non vérifié",
-  "listingScamWarning": "Ne payez jamais d'avance : voyez l'objet et le vendeur avant de payer."
+  "listingScamWarning": "Ne payez jamais d'avance : voyez l'objet et le vendeur avant de payer.",
+  "rideStatusExpired": "Expirée",
+  "rideExpiredBody": "Cette balade n'a pas été démarrée à la date prévue. Organisez-en une nouvelle si la sortie est reportée.",
+  "notifRideExpired": "« {ride} » n'a pas été démarrée à la date prévue : elle est expirée.",
+  "@notifRideExpired": {
+    "placeholders": {
+      "ride": {
+        "type": "String"
+      }
+    }
+  },
+  "chatPhoto": "📷 Photo",
+  "chatAddPhoto": "Envoyer une photo",
+  "chatPhotoSending": "Envoi de la photo…",
+  "chatSeeClub": "Voir le club",
+  "chatBadgeRide": "Balade",
+  "chatBadgeGroup": "Groupe",
+  "openSphereSignature": "by OpenSphere"
 }

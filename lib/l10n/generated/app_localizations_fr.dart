@@ -3711,4 +3711,37 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get listingScamWarning =>
       'Ne payez jamais d\'avance : voyez l\'objet et le vendeur avant de payer.';
+
+  @override
+  String get rideStatusExpired => 'Expirée';
+
+  @override
+  String get rideExpiredBody =>
+      'Cette balade n\'a pas été démarrée à la date prévue. Organisez-en une nouvelle si la sortie est reportée.';
+
+  @override
+  String notifRideExpired(String ride) {
+    return '« $ride » n\'a pas été démarrée à la date prévue : elle est expirée.';
+  }
+
+  @override
+  String get chatPhoto => '📷 Photo';
+
+  @override
+  String get chatAddPhoto => 'Envoyer une photo';
+
+  @override
+  String get chatPhotoSending => 'Envoi de la photo…';
+
+  @override
+  String get chatSeeClub => 'Voir le club';
+
+  @override
+  String get chatBadgeRide => 'Balade';
+
+  @override
+  String get chatBadgeGroup => 'Groupe';
+
+  @override
+  String get openSphereSignature => 'by OpenSphere';
 }

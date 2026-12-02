@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/developer_signature.dart';
 
 /// Mise en page commune des écrans de connexion et d'inscription.
 ///
@@ -127,6 +128,8 @@ class AuthFormScaffold extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.lg),
+                    const Center(child: DeveloperSignature()),
                   ],
                 ),
               ),

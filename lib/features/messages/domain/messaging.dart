@@ -1,6 +1,8 @@
 /// Messagerie (Mission 07) : conversations privées, de groupe et de balade.
 library;
 
+import 'dart:typed_data';
+
 enum ConversationKind {
   direct,
   group,
@@ -22,6 +24,8 @@ class ConversationSummary {
     this.lastMessageAt,
     this.unreadCount = 0,
     this.blocked = false,
+    this.rideCover,
+    this.lastIsPhoto = false,
   });
 
   factory ConversationSummary.fromJson(Map<String, dynamic> j) =>
@@ -38,6 +42,8 @@ class ConversationSummary {
             : DateTime.parse(j['last_message_at'] as String).toUtc(),
         unreadCount: (j['unread_count'] as num?)?.toInt() ?? 0,
         blocked: (j['blocked'] as bool?) ?? false,
+        rideCover: j['ride_cover'] as String?,
+        lastIsPhoto: (j['last_is_photo'] as bool?) ?? false,
       );
 
   final String id;
@@ -52,6 +58,12 @@ class ConversationSummary {
 
   /// Conversation privée avec un motard bloqué (dans un sens ou l'autre).
   final bool blocked;
+
+  /// Photo de couverture de la balade (conversation de balade).
+  final String? rideCover;
+
+  /// Le dernier message est une photo.
+  final bool lastIsPhoto;
 }
 
 class ChatMessage {
@@ -65,6 +77,8 @@ class ChatMessage {
     this.senderName,
     this.hidden = false,
     this.deleted = false,
+    this.mediaPath,
+    this.senderAvatar,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
@@ -77,6 +91,8 @@ class ChatMessage {
     hidden: j['moderation'] == 'hidden',
     deleted: j['deleted_at'] != null,
     createdAt: DateTime.parse(j['created_at'] as String).toUtc(),
+    mediaPath: j['media_path'] as String?,
+    senderAvatar: j['sender_avatar'] as String?,
   );
 
   final String id;
@@ -88,6 +104,10 @@ class ChatMessage {
   final bool hidden;
   final bool deleted;
   final DateTime createdAt;
+
+  /// Photo jointe (bucket `message-media`).
+  final String? mediaPath;
+  final String? senderAvatar;
 }
 
 /// Message que J'envoie : jamais affiché « envoyé » sans réponse du serveur.
@@ -102,6 +122,8 @@ class OutgoingMessage {
     required this.createdAt,
     this.error,
     this.message,
+    this.mediaPath,
+    this.preview,
   });
 
   final String clientRef;
@@ -113,6 +135,10 @@ class OutgoingMessage {
 
   /// Message enregistré par le serveur (état `sent` uniquement).
   final ChatMessage? message;
+
+  /// Photo déjà envoyée dans le stockage, et son aperçu local.
+  final String? mediaPath;
+  final Uint8List? preview;
 
   OutgoingMessage copyWith({
     OutgoingState? state,
@@ -126,5 +152,7 @@ class OutgoingMessage {
     createdAt: createdAt,
     error: error,
     message: message ?? this.message,
+    mediaPath: mediaPath,
+    preview: preview,
   );
 }

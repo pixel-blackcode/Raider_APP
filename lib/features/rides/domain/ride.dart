@@ -7,7 +7,10 @@ enum RideStatus {
   locked('locked'),
   inProgress('in_progress'),
   finished('finished'),
-  cancelled('cancelled');
+  cancelled('cancelled'),
+
+  /// Jamais démarrée : expirée le lendemain de sa date prévue (D-77).
+  expired('expired');
 
   const RideStatus(this.dbValue);
 
@@ -16,7 +19,8 @@ enum RideStatus {
   static RideStatus parse(String value) =>
       values.firstWhere((v) => v.dbValue == value);
 
-  bool get isTerminal => this == finished || this == cancelled;
+  bool get isTerminal =>
+      this == finished || this == cancelled || this == expired;
 }
 
 enum RideVisibility {

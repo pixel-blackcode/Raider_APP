@@ -6357,6 +6357,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ne payez jamais d\'avance : voyez l\'objet et le vendeur avant de payer.'**
   String get listingScamWarning;
+
+  /// No description provided for @rideStatusExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expirée'**
+  String get rideStatusExpired;
+
+  /// No description provided for @rideExpiredBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette balade n\'a pas été démarrée à la date prévue. Organisez-en une nouvelle si la sortie est reportée.'**
+  String get rideExpiredBody;
+
+  /// No description provided for @notifRideExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {ride} » n\'a pas été démarrée à la date prévue : elle est expirée.'**
+  String notifRideExpired(String ride);
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'📷 Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer une photo'**
+  String get chatAddPhoto;
+
+  /// No description provided for @chatPhotoSending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get chatPhotoSending;
+
+  /// No description provided for @chatSeeClub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le club'**
+  String get chatSeeClub;
+
+  /// No description provided for @chatBadgeRide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Balade'**
+  String get chatBadgeRide;
+
+  /// No description provided for @chatBadgeGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Groupe'**
+  String get chatBadgeGroup;
+
+  /// No description provided for @openSphereSignature.
+  ///
+  /// In fr, this message translates to:
+  /// **'by OpenSphere'**
+  String get openSphereSignature;
 }
 
 class _AppLocalizationsDelegate

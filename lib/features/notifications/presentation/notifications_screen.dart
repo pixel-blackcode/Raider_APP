@@ -80,6 +80,9 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
     'ride_started' => l10n.notifRideStarted(ride),
     'ride_finished' => l10n.notifRideFinished(ride),
     'ride_cancelled' => l10n.notifRideCancelled(ride),
+    'ride_expired' => l10n.notifRideExpired(
+      ride.isEmpty ? ((n.data['title'] as String?) ?? '') : ride,
+    ),
     'club_join_request' => l10n.notifClubJoinRequest(who, club),
     'club_request_approved' => l10n.notifClubRequestApproved(club),
     'club_request_rejected' => l10n.notifClubRequestRejected(club),
