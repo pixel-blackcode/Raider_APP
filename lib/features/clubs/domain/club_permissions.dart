@@ -32,9 +32,19 @@ class ClubPermissions {
 
   bool get canLeave => isMember && role != ClubRole.owner;
 
-  /// Retrait : au moins modérateur et rang strictement supérieur.
+  /// Retrait et bannissement : propriétaire ou administrateur, et rang
+  /// strictement supérieur (les modérateurs gèrent le contenu, pas les
+  /// membres).
   bool canRemove(ClubMember target) =>
-      _rank >= ClubRole.moderator.rank && _rank > target.role.rank;
+      _rank >= ClubRole.admin.rank && _rank > target.role.rank;
+
+  bool canBan(ClubMember target) => canRemove(target);
+
+  /// Liste des bannis, levée d'un bannissement.
+  bool get canManageBans => _rank >= ClubRole.admin.rank;
+
+  /// Logo et photo de couverture.
+  bool get canEditImages => _rank >= ClubRole.admin.rank;
 
   /// Rôles qu'on peut attribuer à [target] (hors propriété).
   List<ClubRole> assignableRoles(ClubMember target) {

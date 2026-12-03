@@ -183,10 +183,10 @@ select public.send_message((select id from convs where name = 'direct'), 'Salut 
 select public.send_message((select id from convs where name = 'direct'), 'Salut Ben', '00000000-0000-4000-8000-0000000000a1');
 select tests.ok(tests.count_of('select 1 from public.messages') = 1, 'message idempotent');
 select tests.authenticate_as('ben');
-select tests.ok((select unread_count = 1 and title = 'Ana' from public.my_conversations()),
+select tests.ok((select unread_count = 1 and title = 'Ana' from public.my_conversations() where kind = 'direct'),
   'non-lu et titre de la conversation privée');
 select public.mark_conversation_read((select id from convs where name = 'direct'));
-select tests.ok((select unread_count = 0 from public.my_conversations()), 'lecture marquée');
+select tests.ok((select unread_count = 0 from public.my_conversations() where kind = 'direct'), 'lecture marquée');
 select tests.authenticate_as('cleo');
 select tests.ok(tests.count_of('select 1 from public.messages') = 0, 'un tiers ne lit pas la conversation');
 select tests.throws(

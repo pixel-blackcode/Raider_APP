@@ -489,6 +489,33 @@ class FakeClubsRepository implements ClubsRepository {
     _syncCount(clubId);
   }
 
+  final bans = <String, Map<String, String?>>{};
+
+  @override
+  Future<void> banMember(String clubId, String userId, {String? reason}) async {
+    calls.add('ban:$userId:${reason ?? ''}');
+    roles[clubId]!.remove(userId);
+    (bans[clubId] ??= {})[userId] = reason;
+    _syncCount(clubId);
+  }
+
+  @override
+  Future<void> unbanMember(String clubId, String userId) async {
+    calls.add('unban:$userId');
+    bans[clubId]?.remove(userId);
+  }
+
+  @override
+  Future<List<ClubBan>> bannedUsers(String clubId) async => [
+    for (final e in (bans[clubId] ?? const <String, String?>{}).entries)
+      ClubBan(
+        userId: e.key,
+        displayName: profiles[e.key]?.displayName ?? e.key,
+        username: profiles[e.key]?.username ?? e.key,
+        reason: e.value,
+      ),
+  ];
+
   @override
   Future<void> transferOwnership(String clubId, String newOwnerId) async {
     calls.add('transfer:$newOwnerId');
@@ -1388,6 +1415,7 @@ class FakeMessagingRepository implements MessagingRepository {
     String title = 'Conversation',
     String? otherUserId,
     String? rideId,
+    String? clubId,
     Set<String> memberIds = const {},
     bool blocked = false,
   }) {
@@ -1397,6 +1425,7 @@ class FakeMessagingRepository implements MessagingRepository {
       title: title,
       otherUserId: otherUserId,
       rideId: rideId,
+      clubId: clubId,
       blocked: blocked,
     );
     conversations.add(c);
@@ -1431,6 +1460,7 @@ class FakeMessagingRepository implements MessagingRepository {
           title: c.title,
           otherUserId: c.otherUserId,
           rideId: c.rideId,
+          clubId: c.clubId,
           blocked: c.blocked,
           lastMessage: messages
               .where((m) => m.conversationId == c.id)
@@ -1477,6 +1507,19 @@ class FakeMessagingRepository implements MessagingRepository {
       kind: ConversationKind.group,
       title: title,
       memberIds: memberIds.toSet(),
+    ).id;
+  }
+
+  @override
+  Future<String> openClub(String clubId) async {
+    calls.add('openClub:$clubId');
+    for (final c in conversations) {
+      if (c.clubId == clubId) return c.id;
+    }
+    return addConversation(
+      kind: ConversationKind.club,
+      title: 'Club',
+      clubId: clubId,
     ).id;
   }
 

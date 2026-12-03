@@ -6417,6 +6417,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'by OpenSphere'**
   String get openSphereSignature;
+
+  /// No description provided for @chatBadgeClub.
+  ///
+  /// In fr, this message translates to:
+  /// **'Club'**
+  String get chatBadgeClub;
+
+  /// No description provided for @regroupementCreateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un regroupement moto'**
+  String get regroupementCreateTitle;
+
+  /// No description provided for @groupCreateFab.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get groupCreateFab;
+
+  /// No description provided for @groupCreateSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que voulez-vous créer ?'**
+  String get groupCreateSheetTitle;
+
+  /// No description provided for @groupCreateCardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un club ou un regroupement moto'**
+  String get groupCreateCardTitle;
+
+  /// No description provided for @clubImageUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo du club mise à jour'**
+  String get clubImageUpdated;
+
+  /// No description provided for @clubChat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion du club'**
+  String get clubChat;
+
+  /// No description provided for @clubBanMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bannir du club'**
+  String get clubBanMember;
+
+  /// No description provided for @clubBanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bannir {name} ?'**
+  String clubBanTitle(String name);
+
+  /// No description provided for @clubBanReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison (facultatif, visible des responsables seulement)'**
+  String get clubBanReason;
+
+  /// No description provided for @clubBanConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bannir'**
+  String get clubBanConfirm;
+
+  /// No description provided for @clubBanDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est banni du club'**
+  String clubBanDone(String name);
+
+  /// No description provided for @clubBansTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun motard banni} =1{1 motard banni} other{{count} motards bannis}}'**
+  String clubBansTitle(int count);
+
+  /// No description provided for @clubBansHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ils ne peuvent plus rejoindre le club, le demander, ni y être invités.'**
+  String get clubBansHelp;
+
+  /// No description provided for @clubBansEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne n\'est banni.'**
+  String get clubBansEmpty;
+
+  /// No description provided for @clubUnban.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lever'**
+  String get clubUnban;
+
+  /// No description provided for @clubUnbanDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bannissement de {name} levé'**
+  String clubUnbanDone(String name);
+
+  /// No description provided for @clubCoverChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo de couverture'**
+  String get clubCoverChange;
+
+  /// No description provided for @clubLogoChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo de profil du club'**
+  String get clubLogoChange;
+
+  /// No description provided for @clubNewPostHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quoi de neuf dans le club ?'**
+  String get clubNewPostHint;
+
+  /// No description provided for @clubNewPostShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get clubNewPostShort;
+
+  /// No description provided for @errorJoinNotAllowed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas rejoindre ce groupe.'**
+  String get errorJoinNotAllowed;
+
+  /// No description provided for @errorUserBanned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce motard est banni de ce club. Levez d\'abord le bannissement.'**
+  String get errorUserBanned;
+
+  /// No description provided for @settingsWebPush.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications sur ce navigateur'**
+  String get settingsWebPush;
+
+  /// No description provided for @settingsWebPushHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevez les alertes (balades, messages du club, SOS…) même quand l\'onglet est fermé.'**
+  String get settingsWebPushHint;
+
+  /// No description provided for @settingsWebPushOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activées sur ce navigateur ✅'**
+  String get settingsWebPushOn;
+
+  /// No description provided for @settingsWebPushRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisation refusée ou impossible. Sur iPhone : ajoutez d\'abord Rider Group à l\'écran d\'accueil (Partager → Sur l\'écran d\'accueil), puis réessayez depuis l\'icône.'**
+  String get settingsWebPushRefused;
+
+  /// No description provided for @settingsWebPushUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore disponibles dans cette version web.'**
+  String get settingsWebPushUnavailable;
+
+  /// No description provided for @settingsWebPushEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get settingsWebPushEnable;
 }
 
 class _AppLocalizationsDelegate

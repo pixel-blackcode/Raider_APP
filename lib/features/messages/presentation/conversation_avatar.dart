@@ -7,7 +7,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/messaging.dart';
 
 /// Image d'une conversation : photo du motard (privée), photo de la balade
-/// avec la mention « Balade », ou icône de groupe avec la mention « Groupe ».
+/// avec la mention « Balade », logo du club avec la mention « Club », ou
+/// icône de groupe avec la mention « Groupe ».
 class ConversationAvatar extends ConsumerWidget {
   const ConversationAvatar({super.key, required this.c, this.radius = 24});
 
@@ -45,6 +46,11 @@ class ConversationAvatar extends ConsumerWidget {
           },
         ),
       ),
+      ConversationKind.club => RemoteAvatar(
+        label: c.title,
+        radius: radius,
+        image: media?.imageProvider(MediaBucket.clubMedia, c.clubLogo),
+      ),
       ConversationKind.group => CircleAvatar(
         radius: radius,
         backgroundColor: theme.colorScheme.secondaryContainer,
@@ -57,6 +63,7 @@ class ConversationAvatar extends ConsumerWidget {
     final badge = switch (c.kind) {
       ConversationKind.ride => l10n.chatBadgeRide,
       ConversationKind.group => l10n.chatBadgeGroup,
+      ConversationKind.club => l10n.chatBadgeClub,
       ConversationKind.direct => null,
     };
     if (badge == null) return image;

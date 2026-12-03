@@ -50,14 +50,46 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          # Notifications web : identifiants PUBLICS de l'application web
+          # Firebase et clé publique VAPID (facultatifs : sans eux, pas de push).
+          FIREBASE_WEB_API_KEY: ${{ vars.FIREBASE_WEB_API_KEY }}
+          FIREBASE_WEB_APP_ID: ${{ vars.FIREBASE_WEB_APP_ID }}
+          FIREBASE_WEB_VAPID_KEY: ${{ vars.FIREBASE_WEB_VAPID_KEY }}
+          FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           flutter pub get
+          BASE="/${GITHUB_REPOSITORY#*/}/app/"
+          # Numéro et identifiant du projet Firebase : variables, sinon lus
+          # dans google-services.json (valeurs publiques).
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            [ -n "$FIREBASE_SENDER_ID" ] || FIREBASE_SENDER_ID=$(node -e 'console.log(JSON.parse(process.env.GOOGLE_SERVICES_JSON).project_info.project_number)')
+            [ -n "$FIREBASE_PROJECT_ID" ] || FIREBASE_PROJECT_ID=$(node -e 'console.log(JSON.parse(process.env.GOOGLE_SERVICES_JSON).project_info.project_id)')
+          fi
+          if [ -n "$FIREBASE_WEB_APP_ID" ] && [ -n "$FIREBASE_WEB_VAPID_KEY" ]; then
+            FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" node -e '
+              const e = process.env;
+              const c = { apiKey: e.FIREBASE_WEB_API_KEY, appId: e.FIREBASE_WEB_APP_ID,
+                messagingSenderId: e.FIREBASE_SENDER_ID, projectId: e.FIREBASE_PROJECT_ID,
+                authDomain: e.FIREBASE_PROJECT_ID + ".firebaseapp.com" };
+              require("fs").writeFileSync("web/push/firebase-config.js",
+                "self.RIDER_FIREBASE_CONFIG = " + JSON.stringify(c) + ";\n");'
+          else
+            echo "::warning::Variables FIREBASE_WEB_* absentes : version web sans notifications push."
+          fi
           # Moteur d'affichage inclus (pas de CDN Google) ; chemin GitHub Pages.
           flutter build web --release --no-web-resources-cdn \
-            --base-href "/${GITHUB_REPOSITORY#*/}/app/" \
+            --base-href "$BASE" \
             --dart-define=APP_ENV=prod \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_KEY" \
+            --dart-define=WEB_BASE_HREF="$BASE" \
+            --dart-define=FIREBASE_WEB_API_KEY="$FIREBASE_WEB_API_KEY" \
+            --dart-define=FIREBASE_WEB_APP_ID="$FIREBASE_WEB_APP_ID" \
+            --dart-define=FIREBASE_WEB_VAPID_KEY="$FIREBASE_WEB_VAPID_KEY" \
+            --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" \
+            --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
             --dart-define=APP_BUILD="web-${GITHUB_SHA::7}"
           rm -rf admin_web/app && cp -r build/web admin_web/app
 

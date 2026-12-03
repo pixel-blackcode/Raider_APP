@@ -11,6 +11,7 @@ import '../../../core/widgets/async_value_view.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/photo_viewer.dart';
 import '../../../core/widgets/remote_avatar.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -18,6 +19,8 @@ import '../../auth/data/auth_providers.dart';
 import '../../community/presentation/post_feed.dart';
 import '../../events/data/events_repository.dart';
 import '../../events/presentation/events_ui.dart';
+import '../../messages/data/messaging_providers.dart';
+import '../../messages/data/messaging_repository.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../rides/data/rides_providers.dart';
 import '../../rides/presentation/widgets/ride_card.dart';
@@ -26,6 +29,7 @@ import '../data/clubs_repository.dart';
 import '../data/verification_admin_repository.dart';
 import '../domain/club.dart';
 import '../domain/club_permissions.dart';
+import 'club_form_screen.dart';
 import 'widgets/club_card.dart';
 import 'widgets/club_labels.dart';
 import 'widgets/verified_badge.dart';
@@ -180,34 +184,13 @@ class _ClubDetailBody extends ConsumerWidget {
     final club = detail.club;
     final permissions = ClubPermissions(detail.myRole);
 
-    final cover = ref
-        .watch(mediaRepositoryProvider)
-        ?.imageProvider(MediaBucket.clubMedia, club.coverPath);
-
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        if (cover != null) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AspectRatio(
-              aspectRatio: 16 / 7,
-              child: Image(
-                key: const Key('club-cover'),
-                image: cover,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => ColoredBox(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
+        _ClubHeader(club: club, canEdit: permissions.canEditImages),
+        const SizedBox(height: AppSpacing.md),
         Row(
           children: [
-            ClubAvatar(club: club, radius: 32),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,30 +295,66 @@ class _MembershipActions extends ConsumerWidget {
     }
 
     if (permissions.isMember) {
-      if (!permissions.canLeave) return const SizedBox.shrink();
-      return OutlinedButton.icon(
-        key: const Key('club-leave'),
-        onPressed: () async {
-          final confirmed = await showConfirmDialog(
-            context,
-            title: l10n.clubLeave,
-            message: l10n.clubLeaveConfirm(club.name),
-            confirmLabel: l10n.clubLeave,
-          );
-          if (confirmed && context.mounted) {
-            await runClubAction(
-              context,
-              ref,
-              (repo) => repo.leaveClub(club.id),
-              clubId: club.id,
-            );
-          }
-        },
-        icon: const Icon(Icons.logout),
-        label: Text(l10n.clubLeave),
+      final chat = FilledButton.icon(
+        key: const Key('club-chat'),
+        onPressed: () => openClubChat(context, ref, club.id),
+        icon: const Icon(Icons.forum_outlined),
+        label: Text(l10n.clubChat),
+      );
+      if (!permissions.canLeave) return chat;
+      return Row(
+        children: [
+          Expanded(flex: 3, child: chat),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(flex: 2, child: _LeaveButton(club: club)),
+        ],
       );
     }
+    return _JoinActions(detail: detail);
+  }
+}
 
+class _LeaveButton extends ConsumerWidget {
+  const _LeaveButton({required this.club});
+
+  final Club club;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return OutlinedButton.icon(
+      key: const Key('club-leave'),
+      onPressed: () async {
+        final confirmed = await showConfirmDialog(
+          context,
+          title: l10n.clubLeave,
+          message: l10n.clubLeaveConfirm(club.name),
+          confirmLabel: l10n.clubLeave,
+        );
+        if (confirmed && context.mounted) {
+          await runClubAction(
+            context,
+            ref,
+            (repo) => repo.leaveClub(club.id),
+            clubId: club.id,
+          );
+        }
+      },
+      icon: const Icon(Icons.logout),
+      label: Text(l10n.clubLeave),
+    );
+  }
+}
+
+class _JoinActions extends ConsumerWidget {
+  const _JoinActions({required this.detail});
+
+  final ClubDetail detail;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final club = detail.club;
     final pending = detail.myPendingRequest;
     if (pending != null) {
       return Column(
@@ -516,6 +535,7 @@ class _AdminSection extends ConsumerWidget {
                 ),
               ),
             ),
+        if (permissions.canManageBans) _BansTile(clubId: club.id),
         if (permissions.canRequestVerification &&
             (!club.isVerified || club.canRenewVerification))
           _VerificationTile(detail: detail),
@@ -602,8 +622,9 @@ class _MemberTile extends ConsumerWidget {
         ? const <ClubRole>[]
         : permissions.assignableRoles(member);
     final canRemove = !isMe && permissions.canRemove(member);
+    final canBan = !isMe && permissions.canBan(member);
     final canTransfer = !isMe && permissions.role == ClubRole.owner;
-    final hasActions = roles.isNotEmpty || canRemove || canTransfer;
+    final hasActions = roles.isNotEmpty || canRemove || canBan || canTransfer;
 
     final hidden = member.displayName.isEmpty;
     return ListTile(
@@ -643,6 +664,17 @@ class _MemberTile extends ConsumerWidget {
                     value: 'remove',
                     child: Text(l10n.clubRemoveMember),
                   ),
+                if (canBan)
+                  PopupMenuItem(
+                    key: Key('club-member-ban-${member.userId}'),
+                    value: 'ban',
+                    child: Text(
+                      l10n.clubBanMember,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
               ],
             ),
     );
@@ -678,6 +710,25 @@ class _MemberTile extends ConsumerWidget {
           clubId: club.id,
         );
       }
+    } else if (action == 'ban') {
+      final reason = await showTextPrompt(
+        context,
+        title: l10n.clubBanTitle(member.displayName),
+        label: l10n.clubBanReason,
+        confirmLabel: l10n.clubBanConfirm,
+      );
+      if (reason == null || !context.mounted) return;
+      await runClubAction(
+        context,
+        ref,
+        (repo) => repo.banMember(
+          club.id,
+          member.userId,
+          reason: reason.trim().isEmpty ? null : reason.trim(),
+        ),
+        clubId: club.id,
+        successMessage: l10n.clubBanDone(member.displayName),
+      );
     } else if (action == 'transfer') {
       final confirmed = await showConfirmDialog(
         context,
@@ -792,13 +843,7 @@ class _ClubPostsSection extends ConsumerWidget {
         if (isMember)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: OutlinedButton.icon(
-              key: const Key('club-new-post'),
-              onPressed: () =>
-                  context.push(AppRoutes.newPost(clubId: detail.club.id)),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l10n.clubNewPost),
-            ),
+            child: _ClubComposerCard(clubId: detail.club.id),
           ),
         PostFeed(
           query: (clubId: detail.club.id, authorId: null),
@@ -926,6 +971,297 @@ class _DeletionBanner extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Ouvre (ou crée) la conversation du club et l'affiche.
+Future<void> openClubChat(
+  BuildContext context,
+  WidgetRef ref,
+  String clubId,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final repo = ref.read(messagingRepositoryProvider);
+    if (repo == null) {
+      throw const AppException(AppException.backendUnavailable);
+    }
+    final id = await repo.openClub(clubId);
+    ref.invalidate(inboxProvider);
+    if (context.mounted) await context.push(AppRoutes.chat(id));
+  } catch (error) {
+    if (context.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(context, error))));
+    }
+  }
+}
+
+/// Couverture (pleine largeur) et logo du club. Toucher une image l'ouvre
+/// en grand ; le propriétaire et les administrateurs la changent avec le
+/// bouton appareil photo.
+class _ClubHeader extends ConsumerStatefulWidget {
+  const _ClubHeader({required this.club, required this.canEdit});
+
+  final Club club;
+  final bool canEdit;
+
+  @override
+  ConsumerState<_ClubHeader> createState() => _ClubHeaderState();
+}
+
+class _ClubHeaderState extends ConsumerState<_ClubHeader> {
+  ClubImageKind? _busy;
+
+  Future<void> _change(ClubImageKind kind) async {
+    setState(() => _busy = kind);
+    try {
+      await changeClubImage(context, ref, widget.club, kind);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Widget _cameraButton(Key key, ClubImageKind kind, String tooltip) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.primary,
+      shape: CircleBorder(side: BorderSide(color: scheme.surface, width: 2)),
+      elevation: 2,
+      child: InkWell(
+        key: key,
+        customBorder: const CircleBorder(),
+        onTap: _busy == null ? () => _change(kind) : null,
+        child: Tooltip(
+          message: tooltip,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: _busy == kind
+                ? SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: scheme.onPrimary,
+                    ),
+                  )
+                : Icon(Icons.photo_camera, size: 18, color: scheme.onPrimary),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final media = ref.watch(mediaRepositoryProvider);
+    final club = widget.club;
+    final cover = media?.imageProvider(MediaBucket.clubMedia, club.coverPath);
+    final logo = media?.imageProvider(MediaBucket.clubMedia, club.logoPath);
+    const logoRadius = 42.0;
+
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: logoRadius),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: AspectRatio(
+              aspectRatio: 16 / 7,
+              child: GestureDetector(
+                key: const Key('club-cover-tap'),
+                onTap: cover == null
+                    ? null
+                    : () => openPhotoViewer(context, images: [cover]),
+                child: cover == null
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [scheme.primary, scheme.tertiary],
+                          ),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            club.isRegroupement
+                                ? Icons.diversity_3
+                                : Icons.two_wheeler,
+                            size: 56,
+                            color: scheme.onPrimary.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      )
+                    : Image(
+                        key: const Key('club-cover'),
+                        image: cover,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            ColoredBox(color: scheme.surfaceContainerHighest),
+                      ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.canEdit)
+          Positioned(
+            top: AppSpacing.sm,
+            right: AppSpacing.sm,
+            child: _cameraButton(
+              const Key('club-change-cover'),
+              ClubImageKind.cover,
+              l10n.clubCoverChange,
+            ),
+          ),
+        Positioned(
+          left: AppSpacing.md,
+          bottom: 0,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              GestureDetector(
+                key: const Key('club-logo-tap'),
+                onTap: logo == null
+                    ? null
+                    : () => openPhotoViewer(context, images: [logo]),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    shape: BoxShape.circle,
+                    boxShadow: const [
+                      BoxShadow(blurRadius: 8, color: Colors.black26),
+                    ],
+                  ),
+                  child: ClubAvatar(club: club, radius: logoRadius),
+                ),
+              ),
+              if (widget.canEdit)
+                Positioned(
+                  right: -4,
+                  bottom: -2,
+                  child: _cameraButton(
+                    const Key('club-change-logo'),
+                    ClubImageKind.logo,
+                    l10n.clubLogoChange,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// « Publier dans le club » : carte bien visible façon champ de saisie.
+class _ClubComposerCard extends ConsumerWidget {
+  const _ClubComposerCard({required this.clubId});
+
+  final String clubId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    void open() => context.push(AppRoutes.newPost(clubId: clubId));
+    return Card(
+      key: const Key('club-new-post'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: scheme.primary,
+                child: Icon(Icons.edit, color: scheme.onPrimary),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Text(
+                    l10n.clubNewPostHint,
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              FilledButton(onPressed: open, child: Text(l10n.clubNewPostShort)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Motards bannis : liste et levée du bannissement (responsables).
+class _BansTile extends ConsumerWidget {
+  const _BansTile({required this.clubId});
+
+  final String clubId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final bans = ref.watch(clubBansProvider(clubId)).value ?? const [];
+    final media = ref.watch(mediaRepositoryProvider);
+    return Card(
+      key: const Key('club-bans'),
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      child: ExpansionTile(
+        leading: const Icon(Icons.block),
+        title: Text(l10n.clubBansTitle(bans.length)),
+        subtitle: Text(l10n.clubBansHelp),
+        children: [
+          if (bans.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(l10n.clubBansEmpty),
+            ),
+          for (final b in bans)
+            ListTile(
+              key: Key('club-ban-${b.userId}'),
+              leading: RemoteAvatar(
+                label: b.displayName,
+                image: media?.imageProvider(MediaBucket.avatars, b.avatarPath),
+              ),
+              title: Text(b.displayName),
+              subtitle: Text(
+                [
+                  '@${b.username}',
+                  if (b.reason != null) '« ${b.reason} »',
+                ].join(' · '),
+              ),
+              trailing: TextButton(
+                key: Key('club-unban-${b.userId}'),
+                onPressed: () => runClubAction(
+                  context,
+                  ref,
+                  (repo) => repo.unbanMember(clubId, b.userId),
+                  clubId: clubId,
+                  successMessage: l10n.clubUnbanDone(b.displayName),
+                ),
+                child: Text(l10n.clubUnban),
+              ),
+            ),
+        ],
       ),
     );
   }

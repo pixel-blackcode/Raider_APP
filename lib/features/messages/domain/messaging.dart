@@ -6,7 +6,8 @@ import 'dart:typed_data';
 enum ConversationKind {
   direct,
   group,
-  ride;
+  ride,
+  club;
 
   static ConversationKind parse(String? v) =>
       values.firstWhere((k) => k.name == v, orElse: () => direct);
@@ -26,6 +27,8 @@ class ConversationSummary {
     this.blocked = false,
     this.rideCover,
     this.lastIsPhoto = false,
+    this.clubId,
+    this.clubLogo,
   });
 
   factory ConversationSummary.fromJson(Map<String, dynamic> j) =>
@@ -44,6 +47,8 @@ class ConversationSummary {
         blocked: (j['blocked'] as bool?) ?? false,
         rideCover: j['ride_cover'] as String?,
         lastIsPhoto: (j['last_is_photo'] as bool?) ?? false,
+        clubId: j['club_id'] as String?,
+        clubLogo: j['club_logo'] as String?,
       );
 
   final String id;
@@ -64,6 +69,10 @@ class ConversationSummary {
 
   /// Le dernier message est une photo.
   final bool lastIsPhoto;
+
+  /// Conversation de club : le club et son logo (bucket `club-media`).
+  final String? clubId;
+  final String? clubLogo;
 }
 
 class ChatMessage {

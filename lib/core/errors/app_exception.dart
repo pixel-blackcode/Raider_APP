@@ -108,6 +108,8 @@ class AppException implements Exception {
     'account_suspended',
     'account_too_new',
     'weekly_listing_limit',
+    'join_not_allowed',
+    'user_banned',
   };
 
   static String _authCode(AuthException error) {

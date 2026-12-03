@@ -198,11 +198,13 @@ Deno.serve(async (req) => {
     .select("token, platform").in("user_id", userIds);
   if (!tokens?.length) return Response.json({ sent: 0 });
 
+  // Version web (PWA) : adresse de l'application, l'écran est dans l'ancre.
+  const webBase = Deno.env.get("APP_WEB_URL") ?? "https://pixel-blackcode.github.io/Raider_APP/app/";
   const sa = JSON.parse(Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "{}");
   const bearer = await accessToken(sa);
   let sent = 0;
   const stale: string[] = [];
-  await Promise.all(tokens.map(async ({ token }: { token: string }) => {
+  await Promise.all(tokens.map(async ({ token, platform }: { token: string; platform: string }) => {
     const res = await fetch(
       `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`,
       {
@@ -224,6 +226,19 @@ Deno.serve(async (req) => {
               headers: { "apns-priority": "10" },
               payload: { aps: { sound: "default", ...(msg.sos ? { "interruption-level": "time-sensitive" } : {}) } },
             },
+            ...(platform === "web"
+              ? {
+                webpush: {
+                  headers: { Urgency: msg.sos ? "high" : "normal" },
+                  notification: {
+                    icon: `${webBase}icons/Icon-192.png`,
+                    badge: `${webBase}icons/Icon-192.png`,
+                    ...(msg.sos ? { requireInteraction: true } : {}),
+                  },
+                  fcm_options: { link: `${webBase}#${msg.route}` },
+                },
+              }
+              : {}),
           },
         }),
       },

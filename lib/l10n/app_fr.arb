@@ -2111,5 +2111,62 @@
   "chatSeeClub": "Voir le club",
   "chatBadgeRide": "Balade",
   "chatBadgeGroup": "Groupe",
-  "openSphereSignature": "by OpenSphere"
+  "openSphereSignature": "by OpenSphere",
+  "chatBadgeClub": "Club",
+  "regroupementCreateTitle": "Créer un regroupement moto",
+  "groupCreateFab": "Créer",
+  "groupCreateSheetTitle": "Que voulez-vous créer ?",
+  "groupCreateCardTitle": "Créer un club ou un regroupement moto",
+  "clubImageUpdated": "Photo du club mise à jour",
+  "clubChat": "Discussion du club",
+  "clubBanMember": "Bannir du club",
+  "clubBanTitle": "Bannir {name} ?",
+  "@clubBanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubBanReason": "Raison (facultatif, visible des responsables seulement)",
+  "clubBanConfirm": "Bannir",
+  "clubBanDone": "{name} est banni du club",
+  "@clubBanDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubBansTitle": "{count, plural, =0{Aucun motard banni} =1{1 motard banni} other{{count} motards bannis}}",
+  "@clubBansTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clubBansHelp": "Ils ne peuvent plus rejoindre le club, le demander, ni y être invités.",
+  "clubBansEmpty": "Personne n'est banni.",
+  "clubUnban": "Lever",
+  "clubUnbanDone": "Bannissement de {name} levé",
+  "@clubUnbanDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubCoverChange": "Changer la photo de couverture",
+  "clubLogoChange": "Changer la photo de profil du club",
+  "clubNewPostHint": "Quoi de neuf dans le club ?",
+  "clubNewPostShort": "Publier",
+  "errorJoinNotAllowed": "Vous ne pouvez pas rejoindre ce groupe.",
+  "errorUserBanned": "Ce motard est banni de ce club. Levez d'abord le bannissement.",
+  "settingsWebPush": "Notifications sur ce navigateur",
+  "settingsWebPushHint": "Recevez les alertes (balades, messages du club, SOS…) même quand l'onglet est fermé.",
+  "settingsWebPushOn": "Activées sur ce navigateur ✅",
+  "settingsWebPushRefused": "Autorisation refusée ou impossible. Sur iPhone : ajoutez d'abord Rider Group à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis réessayez depuis l'icône.",
+  "settingsWebPushUnavailable": "Pas encore disponibles dans cette version web.",
+  "settingsWebPushEnable": "Activer"
 }

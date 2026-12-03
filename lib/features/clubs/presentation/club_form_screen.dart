@@ -21,9 +21,12 @@ import 'widgets/club_labels.dart';
 
 /// Création (clubId == null) ou modification d'un club.
 class ClubFormScreen extends ConsumerWidget {
-  const ClubFormScreen({super.key, this.clubId});
+  const ClubFormScreen({super.key, this.clubId, this.regroupement = false});
 
   final String? clubId;
+
+  /// Création : type « Regroupement » présélectionné.
+  final bool regroupement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,12 +36,16 @@ class ClubFormScreen extends ConsumerWidget {
       // D-62 : créer un club ou un regroupement exige un profil vérifié.
       final profile = ref.watch(myProfileProvider);
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.clubCreate)),
+        appBar: AppBar(
+          title: Text(
+            regroupement ? l10n.regroupementCreateTitle : l10n.clubCreate,
+          ),
+        ),
         body: AsyncValueView(
           value: profile,
           onRetry: () => ref.invalidate(myProfileProvider),
           data: (p) => p != null && p.isVerified
-              ? const _ClubForm()
+              ? _ClubForm(initialRegroupement: regroupement)
               : EmptyState(
                   key: const Key('club-create-needs-verification'),
                   icon: Icons.verified_user_outlined,
@@ -91,9 +98,11 @@ class _ClubForm extends ConsumerStatefulWidget {
     this.club,
     this.canChangeSettings = true,
     this.embedded = false,
+    this.initialRegroupement = false,
   });
 
   final Club? club;
+  final bool initialRegroupement;
   final bool canChangeSettings;
 
   /// Intégré dans une liste parente (pas de défilement propre).
@@ -106,11 +115,12 @@ class _ClubForm extends ConsumerStatefulWidget {
 class _ClubFormState extends ConsumerState<_ClubForm> {
   final _formKey = GlobalKey<FormState>();
   late final ClubDraft _initial = widget.club == null
-      ? const ClubDraft(
+      ? ClubDraft(
           name: '',
           city: '',
           visibility: ClubVisibility.public,
           joinPolicy: ClubJoinPolicy.open,
+          isRegroupement: widget.initialRegroupement,
         )
       : ClubDraft.fromClub(widget.club!);
 
@@ -365,41 +375,9 @@ class _ClubImagesSectionState extends ConsumerState<_ClubImagesSection> {
   ClubImageKind? _uploading;
 
   Future<void> _change(ClubImageKind kind) async {
-    final media = ref.read(mediaRepositoryProvider);
-    final clubs = ref.read(clubsRepositoryProvider);
-    if (media == null || clubs == null) return;
-    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _uploading = kind);
     try {
-      final image = await ref
-          .read(photoPickerProvider)
-          .pick(maxDimension: kind == ClubImageKind.logo ? 512 : 1600);
-      if (image == null) return;
-      image.validateFor(MediaBucket.clubMedia);
-      setState(() => _uploading = kind);
-      final previous = kind == ClubImageKind.logo
-          ? widget.club.logoPath
-          : widget.club.coverPath;
-      final path = await media.upload(
-        MediaBucket.clubMedia,
-        folder: widget.club.id,
-        baseName: kind.fileBaseName,
-        image: image,
-      );
-      await clubs.setClubImage(widget.club.id, kind, path);
-      if (previous != null) {
-        await media
-            .remove(MediaBucket.clubMedia, [previous])
-            .catchError((_) {});
-      }
-      ref.refreshClubs(widget.club.id);
-    } catch (error) {
-      if (mounted) {
-        messenger
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(describeError(context, error))),
-          );
-      }
+      await changeClubImage(context, ref, widget.club, kind);
     } finally {
       if (mounted) setState(() => _uploading = null);
     }
@@ -437,5 +415,51 @@ class _ClubImagesSectionState extends ConsumerState<_ClubImagesSection> {
         ],
       ),
     );
+  }
+}
+
+/// Choisit une photo, l'envoie comme logo ou couverture du club, puis
+/// supprime l'ancienne. Erreurs affichées en bas de l'écran. Réservé au
+/// propriétaire et aux administrateurs (contrôlé aussi par le serveur).
+Future<void> changeClubImage(
+  BuildContext context,
+  WidgetRef ref,
+  Club club,
+  ClubImageKind kind,
+) async {
+  final media = ref.read(mediaRepositoryProvider);
+  final clubs = ref.read(clubsRepositoryProvider);
+  if (media == null || clubs == null) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
+  try {
+    final image = await ref
+        .read(photoPickerProvider)
+        .pick(maxDimension: kind == ClubImageKind.logo ? 512 : 1600);
+    if (image == null) return;
+    image.validateFor(MediaBucket.clubMedia);
+    final previous = kind == ClubImageKind.logo
+        ? club.logoPath
+        : club.coverPath;
+    final path = await media.upload(
+      MediaBucket.clubMedia,
+      folder: club.id,
+      baseName: kind.fileBaseName,
+      image: image,
+    );
+    await clubs.setClubImage(club.id, kind, path);
+    if (previous != null && previous != path) {
+      await media.remove(MediaBucket.clubMedia, [previous]).catchError((_) {});
+    }
+    ref.refreshClubs(club.id);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.clubImageUpdated)));
+  } catch (error) {
+    if (context.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(describeError(context, error))));
+    }
   }
 }

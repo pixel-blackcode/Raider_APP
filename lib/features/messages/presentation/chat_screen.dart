@@ -237,6 +237,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     () => context.push(AppRoutes.rider(summary!.otherUserId!)),
                   ConversationKind.ride when summary.rideId != null =>
                     () => context.push(AppRoutes.ride(summary!.rideId!)),
+                  ConversationKind.club when summary.clubId != null =>
+                    () => context.push(AppRoutes.club(summary!.clubId!)),
                   _ => null,
                 },
           child: Padding(
@@ -272,6 +274,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     await context.push(AppRoutes.rider(summary!.otherUserId!));
                   case 'ride':
                     await context.push(AppRoutes.ride(summary!.rideId!));
+                  case 'club':
+                    await context.push(AppRoutes.club(summary!.clubId!));
                   case 'leave':
                     final ok = await showConfirmDialog(
                       context,
@@ -307,6 +311,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                 if (summary.kind == ConversationKind.ride)
                   PopupMenuItem(value: 'ride', child: Text(l10n.chatSeeRide)),
+                if (summary.kind == ConversationKind.club &&
+                    summary.clubId != null)
+                  PopupMenuItem(value: 'club', child: Text(l10n.chatSeeClub)),
                 if (summary.kind == ConversationKind.group)
                   PopupMenuItem(
                     key: const Key('chat-leave'),

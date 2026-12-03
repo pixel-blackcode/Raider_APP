@@ -47,6 +47,8 @@ void main() {
 
     await tester.tap(find.byKey(const Key('clubs-create')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('clubs-create-club')));
+    await tester.pumpAndSettle();
 
     // Validation locale.
     await tester.ensureVisible(find.byKey(const Key('club-submit')));
@@ -96,6 +98,8 @@ void main() {
     await openClubsTab(tester);
     await tester.tap(find.byKey(const Key('clubs-create')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('clubs-create-club')));
+    await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('club-create-needs-verification')),
       findsOneWidget,
@@ -118,6 +122,8 @@ void main() {
     );
     await openClubsTab(tester);
     await tester.tap(find.byKey(const Key('clubs-create')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('clubs-create-club')));
     await tester.pumpAndSettle();
 
     await tester.enterText(

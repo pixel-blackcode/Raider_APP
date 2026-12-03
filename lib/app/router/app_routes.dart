@@ -66,6 +66,7 @@ abstract final class AppRoutes {
 
   // Clubs.
   static const newClub = '/clubs/nouveau';
+  static const newRegroupement = '/clubs/nouveau?type=regroupement';
   static String club(String id) => '/clubs/$id';
   static String editClub(String id) => '/clubs/$id/modifier';
   static String clubVerification(String id) => '/clubs/$id/verification';

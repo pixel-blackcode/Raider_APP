@@ -304,6 +304,36 @@ class SupabaseClubsRepository implements ClubsRepository {
   );
 
   @override
+  Future<void> banMember(String clubId, String userId, {String? reason}) =>
+      _guard(
+        () => _client.rpc<void>(
+          'ban_club_member',
+          params: {
+            'p_club_id': clubId,
+            'p_user_id': userId,
+            'p_reason': reason,
+          },
+        ),
+      );
+
+  @override
+  Future<void> unbanMember(String clubId, String userId) => _guard(
+    () => _client.rpc<void>(
+      'unban_club_member',
+      params: {'p_club_id': clubId, 'p_user_id': userId},
+    ),
+  );
+
+  @override
+  Future<List<ClubBan>> bannedUsers(String clubId) => _guard(() async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'club_banned_users',
+      params: {'p_club_id': clubId},
+    );
+    return [for (final r in rows) ClubBan.fromJson(r as Map<String, dynamic>)];
+  });
+
+  @override
   Future<void> transferOwnership(String clubId, String newOwnerId) => _guard(
     () => _client.rpc<void>(
       'transfer_club_ownership',

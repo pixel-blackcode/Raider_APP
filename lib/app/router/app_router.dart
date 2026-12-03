@@ -171,7 +171,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'nouveau',
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const ClubFormScreen(),
+                    builder: (context, state) => ClubFormScreen(
+                      regroupement:
+                          state.uri.queryParameters['type'] == 'regroupement',
+                    ),
                   ),
                   GoRoute(
                     path: ':clubId',

@@ -3744,4 +3744,112 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get openSphereSignature => 'by OpenSphere';
+
+  @override
+  String get chatBadgeClub => 'Club';
+
+  @override
+  String get regroupementCreateTitle => 'Créer un regroupement moto';
+
+  @override
+  String get groupCreateFab => 'Créer';
+
+  @override
+  String get groupCreateSheetTitle => 'Que voulez-vous créer ?';
+
+  @override
+  String get groupCreateCardTitle => 'Créer un club ou un regroupement moto';
+
+  @override
+  String get clubImageUpdated => 'Photo du club mise à jour';
+
+  @override
+  String get clubChat => 'Discussion du club';
+
+  @override
+  String get clubBanMember => 'Bannir du club';
+
+  @override
+  String clubBanTitle(String name) {
+    return 'Bannir $name ?';
+  }
+
+  @override
+  String get clubBanReason =>
+      'Raison (facultatif, visible des responsables seulement)';
+
+  @override
+  String get clubBanConfirm => 'Bannir';
+
+  @override
+  String clubBanDone(String name) {
+    return '$name est banni du club';
+  }
+
+  @override
+  String clubBansTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count motards bannis',
+      one: '1 motard banni',
+      zero: 'Aucun motard banni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clubBansHelp =>
+      'Ils ne peuvent plus rejoindre le club, le demander, ni y être invités.';
+
+  @override
+  String get clubBansEmpty => 'Personne n\'est banni.';
+
+  @override
+  String get clubUnban => 'Lever';
+
+  @override
+  String clubUnbanDone(String name) {
+    return 'Bannissement de $name levé';
+  }
+
+  @override
+  String get clubCoverChange => 'Changer la photo de couverture';
+
+  @override
+  String get clubLogoChange => 'Changer la photo de profil du club';
+
+  @override
+  String get clubNewPostHint => 'Quoi de neuf dans le club ?';
+
+  @override
+  String get clubNewPostShort => 'Publier';
+
+  @override
+  String get errorJoinNotAllowed => 'Vous ne pouvez pas rejoindre ce groupe.';
+
+  @override
+  String get errorUserBanned =>
+      'Ce motard est banni de ce club. Levez d\'abord le bannissement.';
+
+  @override
+  String get settingsWebPush => 'Notifications sur ce navigateur';
+
+  @override
+  String get settingsWebPushHint =>
+      'Recevez les alertes (balades, messages du club, SOS…) même quand l\'onglet est fermé.';
+
+  @override
+  String get settingsWebPushOn => 'Activées sur ce navigateur ✅';
+
+  @override
+  String get settingsWebPushRefused =>
+      'Autorisation refusée ou impossible. Sur iPhone : ajoutez d\'abord Rider Group à l\'écran d\'accueil (Partager → Sur l\'écran d\'accueil), puis réessayez depuis l\'icône.';
+
+  @override
+  String get settingsWebPushUnavailable =>
+      'Pas encore disponibles dans cette version web.';
+
+  @override
+  String get settingsWebPushEnable => 'Activer';
 }

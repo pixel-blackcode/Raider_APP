@@ -57,9 +57,9 @@ class ClubsScreen extends ConsumerWidget {
         ),
         floatingActionButton: FloatingActionButton.extended(
           key: const Key('clubs-create'),
-          onPressed: () => context.push(AppRoutes.newClub),
+          onPressed: () => showCreateGroupSheet(context),
           icon: const Icon(Icons.add),
-          label: Text(l10n.clubCreate),
+          label: Text(l10n.groupCreateFab),
         ),
         body: const TabBarView(children: [_MyClubsTab(), _DiscoverTab()]),
       ),
@@ -88,6 +88,8 @@ class _MyClubsTab extends ConsumerWidget {
             96,
           ),
           children: [
+            const _CreateGroupCard(),
+            const SizedBox(height: AppSpacing.md),
             for (final invitation in invitations)
               _InvitationCard(invitation: invitation),
             if (memberships.isEmpty)
@@ -108,6 +110,176 @@ class _MyClubsTab extends ConsumerWidget {
                   onTap: () => context.push(AppRoutes.club(membership.club.id)),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Choix du type de groupe à créer : club ou regroupement moto.
+Future<void> showCreateGroupSheet(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.groupCreateSheetTitle,
+              style: Theme.of(sheet).textTheme.titleLarge,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            _CreateChoice(
+              key: const Key('clubs-create-club'),
+              icon: Icons.shield_outlined,
+              title: l10n.clubCreate,
+              subtitle: l10n.groupKindClubHelp,
+              onTap: () {
+                Navigator.of(sheet).pop();
+                context.push(AppRoutes.newClub);
+              },
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            _CreateChoice(
+              key: const Key('clubs-create-regroupement'),
+              icon: Icons.diversity_3,
+              title: l10n.regroupementCreateTitle,
+              subtitle: l10n.groupKindRegroupementHelp,
+              onTap: () {
+                Navigator.of(sheet).pop();
+                context.push(AppRoutes.newRegroupement);
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _CreateChoice extends StatelessWidget {
+  const _CreateChoice({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: theme.colorScheme.primary,
+                child: Icon(icon, color: theme.colorScheme.onPrimary),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// En tête de « Mes clubs » : les deux façons de créer un groupe, bien
+/// visibles (club ou regroupement moto).
+class _CreateGroupCard extends StatelessWidget {
+  const _CreateGroupCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget button(Key key, IconData icon, String label, String route) =>
+        Expanded(
+          child: FilledButton.tonalIcon(
+            key: key,
+            onPressed: () => context.push(route),
+            icon: Icon(icon),
+            label: Text(label, textAlign: TextAlign.center),
+          ),
+        );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.groupCreateCardTitle,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                button(
+                  const Key('clubs-new-club'),
+                  Icons.shield_outlined,
+                  l10n.groupKindClub,
+                  AppRoutes.newClub,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                button(
+                  const Key('clubs-new-regroupement'),
+                  Icons.diversity_3,
+                  l10n.groupKindRegroupement,
+                  AppRoutes.newRegroupement,
+                ),
+              ],
+            ),
           ],
         ),
       ),

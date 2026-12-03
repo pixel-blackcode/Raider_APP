@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/backend/backend_providers.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/push/push_service.dart';
 import '../../../core/sound/alert_sound.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_mode_controller.dart';
@@ -63,6 +65,7 @@ class SettingsScreen extends ConsumerWidget {
             value: ref.watch(soundsEnabledProvider),
             onChanged: (v) => ref.read(soundsEnabledProvider.notifier).set(v),
           ),
+          if (kIsWeb) const _WebPushTile(),
           SectionHeader(title: l10n.settingsSafety),
           ListTile(
             key: const Key('settings-emergency-number'),
@@ -162,6 +165,64 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Version web (PWA) : activer les notifications sur ce navigateur. Le
+/// bouton est nécessaire sur iPhone (Safari n'affiche la demande qu'après
+/// un geste, et seulement si l'application est ajoutée à l'écran d'accueil).
+class _WebPushTile extends ConsumerStatefulWidget {
+  const _WebPushTile();
+
+  @override
+  ConsumerState<_WebPushTile> createState() => _WebPushTileState();
+}
+
+class _WebPushTileState extends ConsumerState<_WebPushTile> {
+  bool _busy = false;
+  bool? _enabled;
+
+  Future<void> _enable() async {
+    setState(() => _busy = true);
+    final ok = await ref.read(pushRegistrarProvider).enable();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _enabled = ok;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final available = FirebasePushMessaging.webPushConfigured;
+    return ListTile(
+      key: const Key('settings-web-push'),
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.notifications_active_outlined),
+      title: Text(l10n.settingsWebPush),
+      subtitle: Text(
+        !available
+            ? l10n.settingsWebPushUnavailable
+            : _enabled == true
+            ? l10n.settingsWebPushOn
+            : _enabled == false
+            ? l10n.settingsWebPushRefused
+            : l10n.settingsWebPushHint,
+      ),
+      trailing: !available || _enabled == true
+          ? null
+          : _busy
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : FilledButton(
+              key: const Key('settings-web-push-enable'),
+              onPressed: _enable,
+              child: Text(l10n.settingsWebPushEnable),
+            ),
     );
   }
 }

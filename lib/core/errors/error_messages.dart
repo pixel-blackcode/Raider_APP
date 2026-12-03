@@ -69,6 +69,8 @@ String describeError(BuildContext context, Object error) {
     'blocked' => l10n.errorBlocked,
     'content_hidden' => l10n.errorContentHidden,
     'conversation_not_found' => l10n.errorConversationNotFound,
+    'join_not_allowed' => l10n.errorJoinNotAllowed,
+    'user_banned' => l10n.errorUserBanned,
     _ => l10n.errorUnknown,
   };
 }

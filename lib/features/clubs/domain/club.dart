@@ -178,6 +178,37 @@ class ClubMember {
   final DateTime? joinedAt;
 }
 
+/// Motard banni d'un club (visible des responsables seulement).
+class ClubBan {
+  const ClubBan({
+    required this.userId,
+    required this.displayName,
+    required this.username,
+    this.avatarPath,
+    this.reason,
+    this.bannedAt,
+    this.bannedByName,
+  });
+
+  factory ClubBan.fromJson(Map<String, dynamic> json) => ClubBan(
+    userId: json['user_id'] as String,
+    displayName: (json['display_name'] as String?) ?? '',
+    username: (json['username'] as String?) ?? '',
+    avatarPath: json['avatar_path'] as String?,
+    reason: json['reason'] as String?,
+    bannedAt: _date(json['banned_at']),
+    bannedByName: json['banned_by_name'] as String?,
+  );
+
+  final String userId;
+  final String displayName;
+  final String username;
+  final String? avatarPath;
+  final String? reason;
+  final DateTime? bannedAt;
+  final String? bannedByName;
+}
+
 /// Un club dont l'utilisateur est membre, avec son rôle.
 class ClubMembership {
   const ClubMembership({required this.club, required this.role});

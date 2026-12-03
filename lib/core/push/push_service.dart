@@ -40,6 +40,28 @@ class FirebasePushMessaging implements PushMessaging {
 
   static const _iosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
 
+  // Version web (PWA) : identifiants publics de l'application web Firebase
+  // et clé publique VAPID, fournis à la compilation. Absents : pas de push.
+  static const _webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
+  static const _vapidKey = String.fromEnvironment('FIREBASE_WEB_VAPID_KEY');
+  static const _webBase = String.fromEnvironment(
+    'WEB_BASE_HREF',
+    defaultValue: '/',
+  );
+
+  /// Notifications disponibles dans cette version web.
+  static bool get webPushConfigured =>
+      _webAppId.isNotEmpty && _vapidKey.isNotEmpty;
+
+  static FirebaseOptions _webOptions() => const FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY'),
+    appId: _webAppId,
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    authDomain:
+        '${String.fromEnvironment('FIREBASE_PROJECT_ID')}.firebaseapp.com',
+  );
+
   static FirebaseOptions? _iosOptions() {
     if (defaultTargetPlatform != TargetPlatform.iOS || _iosAppId.isEmpty) {
       return null;
@@ -55,7 +77,19 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Future<bool> init() async {
-    if (kIsWeb) return false;
+    if (kIsWeb) {
+      if (!webPushConfigured) return false;
+      try {
+        if (Firebase.apps.isEmpty) {
+          await Firebase.initializeApp(options: _webOptions());
+        }
+        _ready = true;
+      } catch (error) {
+        debugPrint('[Push] Firebase web non configuré : $error');
+        _ready = false;
+      }
+      return _ready;
+    }
     try {
       if (Firebase.apps.isEmpty) {
         // Android : android/app/google-services.json (secret GitHub).
@@ -84,9 +118,20 @@ class FirebasePushMessaging implements PushMessaging {
   // utilisée par la fonction Edge send-push.
   @override
   // ignore: deprecated_member_use
-  Future<String?> token() async =>
+  Future<String?> token() async {
+    if (!_ready) return null;
+    if (kIsWeb) {
+      // Service de notifications dans son propre dossier (portée limitée,
+      // indépendante de l'application).
       // ignore: deprecated_member_use
-      _ready ? FirebaseMessaging.instance.getToken() : null;
+      return FirebaseMessaging.instance.getToken(
+        vapidKey: _vapidKey,
+        serviceWorkerScriptPath: '${_webBase}push/firebase-messaging-sw.js',
+      );
+    }
+    // ignore: deprecated_member_use
+    return FirebaseMessaging.instance.getToken();
+  }
 
   @override
   Stream<String> get onTokenRefresh => _ready
@@ -95,7 +140,7 @@ class FirebasePushMessaging implements PushMessaging {
       : const Stream.empty();
 
   @override
-  Stream<String> get onOpenRoute => _ready
+  Stream<String> get onOpenRoute => _ready && !kIsWeb
       ? FirebaseMessaging.onMessageOpenedApp
             .map((m) => m.data['route'] as String?)
             .where((r) => r != null && r.startsWith('/'))
@@ -104,15 +149,19 @@ class FirebasePushMessaging implements PushMessaging {
 
   @override
   Future<String?> initialRoute() async {
-    if (!_ready) return null;
+    // Web : le lien de la notification ouvre directement le bon écran.
+    if (!_ready || kIsWeb) return null;
     final m = await FirebaseMessaging.instance.getInitialMessage();
     final route = m?.data['route'] as String?;
     return route != null && route.startsWith('/') ? route : null;
   }
 
   @override
-  String get platform =>
-      defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+  String get platform => kIsWeb
+      ? 'web'
+      : defaultTargetPlatform == TargetPlatform.iOS
+      ? 'ios'
+      : 'android';
 }
 
 final pushMessagingProvider = Provider<PushMessaging>(
@@ -181,6 +230,17 @@ class PushRegistrar {
     } catch (error) {
       debugPrint('[Push] enregistrement impossible : $error');
     }
+  }
+
+  /// Activation demandée par un geste (bouton) : nécessaire sur certains
+  /// navigateurs (Safari / iPhone) pour afficher la demande d'autorisation.
+  /// Retourne true si ce navigateur ou ce téléphone est bien enregistré.
+  Future<bool> enable() async {
+    final push = _ref.read(pushMessagingProvider);
+    if (!await push.init()) return false;
+    _registeredFor = null;
+    await _sync();
+    return _registeredFor != null;
   }
 
   /// À appeler AVANT la déconnexion (le serveur exige la session).

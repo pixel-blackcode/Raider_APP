@@ -107,7 +107,9 @@ void main() {
       const p = ClubPermissions(ClubRole.moderator);
       expect(p.canEditDetails, isFalse);
       expect(p.canInvite, isFalse);
-      expect(p.canRemove(member(ClubRole.member)), isTrue);
+      // Les modérateurs gèrent le contenu, pas les membres.
+      expect(p.canRemove(member(ClubRole.member)), isFalse);
+      expect(p.canBan(member(ClubRole.member)), isFalse);
       expect(p.canRemove(member(ClubRole.moderator)), isFalse);
       expect(p.assignableRoles(member(ClubRole.member)), isEmpty);
     });

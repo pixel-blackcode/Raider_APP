@@ -86,22 +86,48 @@ abstract final class AppTheme {
         shape: pill,
         side: BorderSide(color: scheme.outlineVariant),
       ),
+      // Boutons francs et bien « cliquables » : texte gras, léger relief
+      // pour les boutons pleins, contour coloré et fond teinté pour les
+      // boutons secondaires.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 50),
           shape: pill,
-          textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
+          elevation: isDark ? 0 : 2,
+          shadowColor: scheme.primary.withValues(alpha: 0.35),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 50),
           shape: pill,
-          side: BorderSide(color: scheme.outlineVariant, width: 1.5),
+          foregroundColor: isDark ? scheme.onSurface : scheme.primary,
+          backgroundColor: scheme.primary.withValues(
+            alpha: isDark ? 0.10 : 0.06,
+          ),
+          side: BorderSide(
+            color: scheme.primary.withValues(alpha: isDark ? 0.7 : 0.55),
+            width: 1.6,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(shape: pill),
+        style: TextButton.styleFrom(
+          shape: pill,
+          textStyle: textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: scheme.primary,

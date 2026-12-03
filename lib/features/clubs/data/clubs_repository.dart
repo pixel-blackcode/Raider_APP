@@ -60,6 +60,15 @@ abstract interface class ClubsRepository {
 
   Future<void> removeMember(String clubId, String userId);
 
+  /// Retire (s'il est membre) et bannit un motard : il ne peut plus
+  /// rejoindre le club, le demander, ni y être invité.
+  Future<void> banMember(String clubId, String userId, {String? reason});
+
+  Future<void> unbanMember(String clubId, String userId);
+
+  /// Liste des bannis (propriétaire et administrateurs).
+  Future<List<ClubBan>> bannedUsers(String clubId);
+
   Future<void> transferOwnership(String clubId, String newOwnerId);
 
   /// Dernière demande de vérification (owner/admin uniquement).

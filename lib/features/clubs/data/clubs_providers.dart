@@ -118,6 +118,17 @@ extension ClubsRefresh on WidgetRef {
     invalidate(myClubsProvider);
     invalidate(discoverClubsProvider);
     invalidate(myClubInvitationsProvider);
-    if (clubId != null) invalidate(clubDetailProvider(clubId));
+    if (clubId != null) {
+      invalidate(clubDetailProvider(clubId));
+      invalidate(clubBansProvider(clubId));
+    }
   }
 }
+
+/// Motards bannis du club (propriétaire et administrateurs).
+final clubBansProvider = FutureProvider.autoDispose
+    .family<List<ClubBan>, String>((ref, clubId) async {
+      final repository = ref.watch(clubsRepositoryProvider);
+      if (repository == null) return const [];
+      return repository.bannedUsers(clubId);
+    });

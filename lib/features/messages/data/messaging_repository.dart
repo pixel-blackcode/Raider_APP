@@ -20,6 +20,9 @@ abstract interface class MessagingRepository {
 
   Future<String> openRide(String rideId);
 
+  /// Conversation du club (tous les membres).
+  Future<String> openClub(String clubId);
+
   /// Messages de la conversation, mis à jour en temps réel.
   Stream<List<ChatMessage>> watchMessages(String conversationId);
 
@@ -106,6 +109,14 @@ class SupabaseMessagingRepository implements MessagingRepository {
     () => _client.rpc<String>(
       'open_ride_conversation',
       params: {'p_ride_id': rideId},
+    ),
+  );
+
+  @override
+  Future<String> openClub(String clubId) => _guard(
+    () => _client.rpc<String>(
+      'open_club_conversation',
+      params: {'p_club_id': clubId},
     ),
   );
 
