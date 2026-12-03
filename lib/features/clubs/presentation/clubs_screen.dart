@@ -247,8 +247,15 @@ class _CreateGroupCard extends StatelessWidget {
           child: FilledButton.tonalIcon(
             key: key,
             onPressed: () => context.push(route),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            ),
             icon: Icon(icon),
-            label: Text(label, textAlign: TextAlign.center),
+            // Une seule ligne, réduite si l'écran est étroit.
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, maxLines: 1),
+            ),
           ),
         );
     return Card(

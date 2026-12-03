@@ -56,7 +56,10 @@ abstract final class AppTheme {
             ? const Color(0xFF22335A)
             : const Color(0xFFE8EAF0),
       ),
-      textTheme: textTheme,
+      // Secours pour les émojis quand la police ne les contient pas.
+      textTheme: textTheme.apply(
+        fontFamilyFallback: const ['Noto Color Emoji'],
+      ),
       brightness: brightness,
       scaffoldBackgroundColor: background,
       extensions: [isDark ? RiderColors.dark : RiderColors.light],

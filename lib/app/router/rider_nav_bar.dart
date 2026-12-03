@@ -148,7 +148,9 @@ class _NavButton extends StatelessWidget {
             const SizedBox(height: 2),
             AnimatedDefaultTextStyle(
               duration: const Duration(milliseconds: 200),
-              style: TextStyle(
+              // Police du thème (et ses secours, ex. émojis) sur toutes
+              // les plateformes.
+              style: Theme.of(context).textTheme.labelSmall!.copyWith(
                 color: color,
                 fontSize: 11.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
