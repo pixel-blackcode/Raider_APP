@@ -33,6 +33,18 @@ class AppException implements Exception {
     return AppException(unknown, error);
   }
 
+  /// Code renvoyé par un service (ex. Worker des photos) : conservé s'il
+  /// est connu, sinon [unknown].
+  factory AppException.fromCode(String? code, [Object? cause]) => AppException(
+    code != null &&
+            (_serverCodes.contains(code) ||
+                code == unsupportedImage ||
+                code == imageTooLarge)
+        ? code
+        : unknown,
+    cause,
+  );
+
   final String code;
   final Object? cause;
 

@@ -1,0 +1,16 @@
+# Worker « rider-media » : photos de Rider Group dans Cloudflare R2.
+# Déployé par .github/workflows/media-worker.yml (jeton CLOUDFLARE_API_TOKEN).
+# Aucun secret ici : SUPABASE_URL et SUPABASE_KEY (clé publique) sont passés
+# au déploiement depuis les variables GitHub.
+name = "rider-media"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "rider-group-media"
+
+[observability]
+enabled = true
