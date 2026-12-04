@@ -98,11 +98,9 @@ class AppConfig {
     defaultValue: 'local',
   );
 
-  /// Worker Cloudflare des photos (R2, D-81). Vide : Supabase Storage.
-  static const mediaBaseUrl = String.fromEnvironment(
-    'MEDIA_BASE_URL',
-    defaultValue: 'https://rider-media.ridergroup.workers.dev',
-  );
+  /// Worker Cloudflare des photos (R2, D-81), fourni par la CI seulement
+  /// s'il répond (`scripts/media_url.sh`). Vide : Supabase Storage.
+  static const mediaBaseUrl = String.fromEnvironment('MEDIA_BASE_URL');
 
   /// Style de carte MapLibre (tuiles OpenStreetMap, décision D-34).
   /// Par défaut : OpenFreeMap, gratuit, sans clé, usage commercial permis.

@@ -181,12 +181,14 @@ jobs:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          MEDIA_BASE_URL="$(scripts/media_url.sh)"
           build() {
             flutter build apk --release \
               --dart-define=APP_ENV=dev \
               --build-number="${{ github.run_number }}" \
               --dart-define=SUPABASE_URL="$SUPABASE_URL" \
               --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+              --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
               --dart-define=APP_BUILD="${GITHUB_SHA::7}"
           }
           # Une nouvelle tentative si un téléchargement échoue.
