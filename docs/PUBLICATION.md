@@ -122,3 +122,21 @@ paiements, formulaires) et ce que la CI fait toute seule.
   numéro de version = 10000 + n° d'exécution) et envoi TestFlight si les secrets
   Apple existent.
 - Workflow **Tableau de bord web** : site de l'équipe et pages publiques.
+
+## 5. Téléchargement direct de l'APK (sans Google Play)
+
+Page publique : **https://ridergroup.app/telecharger** (lien à partager). Le
+bouton pointe toujours vers la dernière version publiée.
+
+Publier une nouvelle version :
+1. GitHub → *Actions* → **« Publier l'APK (site) »** → *Run workflow* (champ
+   « Nouveautés » facultatif).
+2. Environ 10 minutes plus tard, la page affiche la nouvelle version (numéro,
+   taille, date). Les utilisateurs installent par-dessus l'ancienne : leurs
+   données sont conservées.
+
+Avant d'augmenter la version affichée (ex. 1.0.0 → 1.1.0), modifier `version:`
+dans `pubspec.yaml`. Le numéro interne (20000 + n° d'exécution) augmente tout
+seul. Attention : une fois l'app sur Google Play (signature par Google), une
+personne qui a installé l'APK du site devra le désinstaller avant d'installer
+la version Google Play.

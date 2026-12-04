@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Télécharger Rider Group</title>
+  <meta name="description" content="Téléchargez Rider Group pour Android : balades, clubs, convoi et SOS pour les motards en RDC.">
+  <meta name="theme-color" content="#14213D">
+  <meta property="og:title" content="Rider Group — l'application des motards">
+  <meta property="og:description" content="Balades, clubs, convoi et SOS. Téléchargez l'application Android.">
+  <meta property="og:image" content="https://{{SITE_HOST}}/img/partage.png">
+  <meta property="og:url" content="https://{{SITE_HOST}}/telecharger">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="logo_mark.png">
+  <style>
+    @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap;
+                 src: url("fonts/BarlowCondensed-700.woff") format("woff"); }
+    :root { --marine: #14213D; --marine-2: #1D2D52; --brand: #C2410C; --brand-2: #EA580C;
+            --text: #1D1F24; --muted: #4A4F5C; --bg: #F3F4F7; --card: #fff; --line: #E3E6EC; }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+           font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    a { color: var(--brand); }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+    h1, h2, .num { font-family: "Barlow Condensed", Inter, system-ui, sans-serif; font-weight: 700;
+                   letter-spacing: .2px; }
+
+    /* En-tête */
+    .hero { background: radial-gradient(120% 90% at 85% 0%, #2A3D6B 0%, var(--marine) 55%);
+            color: #fff; padding: 28px 0 40px; overflow: hidden; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+    .brand img { border-radius: 12px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center;
+                 margin-top: 28px; }
+    .hero h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1; margin: 0 0 12px; text-transform: uppercase; }
+    .hero h1 span { color: #FDBA74; }
+    .hero p.lead { font-size: 18px; color: #D9DEEA; margin: 0 0 24px; max-width: 34ch; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+           min-height: 56px; padding: 0 24px; border-radius: 14px; font-weight: 700; font-size: 18px;
+           text-decoration: none; transition: transform .15s ease, background-color .15s ease; }
+    .btn:active { transform: scale(.98); }
+    .btn-main { background: var(--brand); color: #fff; box-shadow: 0 8px 24px rgba(194,65,12,.35); }
+    .btn-main:hover { background: var(--brand-2); }
+    .btn-main[aria-disabled="true"] { background: #6B7280; box-shadow: none; pointer-events: none; }
+    .btn svg { width: 24px; height: 24px; flex: none; }
+    .meta { margin: 12px 0 0; font-size: 14px; color: #C3CADB; min-height: 22px; }
+    .alt { margin: 18px 0 0; font-size: 15px; color: #D9DEEA; }
+    .alt a { color: #FDBA74; font-weight: 600; }
+    .note-desktop { display: none; margin-top: 16px; background: rgba(255,255,255,.08);
+                    border-radius: 12px; padding: 12px 14px; font-size: 15px; color: #E5E9F2; }
+    .note-desktop strong { color: #fff; }
+    .phones { display: flex; gap: 14px; justify-content: center; }
+    .phones img { width: 46%; max-width: 200px; border-radius: 22px; border: 6px solid #0B1426;
+                  box-shadow: 0 18px 40px rgba(0,0,0,.45); background: #0B1426; }
+    .phones img:last-child { transform: translateY(28px); }
+
+    /* Sections */
+    section { padding: 40px 0 8px; }
+    h2 { color: var(--marine); font-size: 32px; line-height: 1.1; margin: 0 0 16px; text-transform: uppercase; }
+    .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;
+             grid-template-columns: repeat(3, 1fr); counter-reset: s; }
+    .steps li { background: var(--card); border-radius: 18px; padding: 18px; border: 1px solid var(--line); }
+    .steps .num { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+                  background: var(--marine); color: #fff; font-size: 24px; margin-bottom: 8px; }
+    .steps strong { display: block; color: var(--marine); font-size: 17px; margin-bottom: 4px; }
+    .steps p { margin: 0; color: var(--muted); font-size: 15px; }
+    .box { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 16px; padding: 14px 16px;
+           margin-top: 14px; color: #7C2D12; font-size: 15px; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .feature { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .feature b { display: block; color: var(--marine); font-size: 17px; margin: 6px 0 2px; }
+    .feature span { color: var(--muted); font-size: 15px; }
+    .feature .ico { font-size: 26px; line-height: 1; }
+    .shots { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .shots img { width: 180px; flex: none; border-radius: 18px; border: 1px solid var(--line);
+                 scroll-snap-align: start; background: #fff; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+              padding: 14px 16px; margin-bottom: 10px; }
+    summary { cursor: pointer; font-weight: 700; color: var(--marine); }
+    details p { margin: 8px 0 0; color: var(--muted); }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
+    .cta-bottom { text-align: center; padding: 32px 0 0; }
+
+    @media (max-width: 760px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 24px; }
+      .hero { padding-bottom: 32px; }
+      .phones img:last-child { transform: none; }
+      .steps, .features { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><img src="logo_mark.png" alt="" width="40" height="40">Rider Group</div>
+    <div class="hero-grid">
+      <div>
+        <h1>Roulez <span>ensemble</span>, roulez en sécurité</h1>
+        <p class="lead">Balades, clubs, convoi en temps réel et alerte SOS : l'application des motards en RDC. Gratuite.</p>
+        <a id="download" class="btn btn-main" href="https://github.com/pixel-blackcode/Raider_APP/releases/latest/download/rider-group.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          Télécharger pour Android
+        </a>
+        <p class="meta" id="meta">Dernière version · fichier APK</p>
+        <div class="note-desktop" id="desktop">Vous êtes sur ordinateur ? Ouvrez <strong>{{SITE_HOST}}/telecharger</strong> sur votre téléphone Android pour installer l'application.</div>
+        <p class="alt">iPhone ou ordinateur : <a href="app/">utiliser la version web</a> (même compte, mêmes données).</p>
+      </div>
+      <div class="phones" aria-hidden="true">
+        <img src="img/01_accueil.webp" alt="" width="200" height="433">
+        <img src="img/02_balades.webp" alt="" width="200" height="433">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Installer en 3 étapes</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><strong>Téléchargez</strong><p>Touchez « Télécharger pour Android ». Le fichier <em>rider-group.apk</em> arrive dans vos téléchargements.</p></li>
+      <li><span class="num">2</span><strong>Ouvrez le fichier</strong><p>Touchez la notification de téléchargement, ou ouvrez l'application <em>Fichiers → Téléchargements</em>.</p></li>
+      <li><span class="num">3</span><strong>Autorisez et installez</strong><p>Si Android le demande : <em>Paramètres → Autoriser cette source</em>, puis revenez et touchez <em>Installer</em>.</p></li>
+    </ol>
+    <div class="box">Google Play Protect peut afficher un avertissement, car l'application n'est pas encore sur Google Play. Touchez <strong>Plus de détails → Installer quand même</strong>. Le fichier provient directement de l'équipe Rider Group.</div>
+  </section>
+
+  <section>
+    <h2>Ce que vous y trouvez</h2>
+    <div class="features">
+      <div class="feature"><span class="ico">🏍️</span><b>Balades</b><span>Créez ou rejoignez des sorties, avec départ, arrivée et participants.</span></div>
+      <div class="feature"><span class="ico">🧭</span><b>Mode convoi</b><span>Voyez le groupe en temps réel, chef de convoi et serre-file.</span></div>
+      <div class="feature"><span class="ico">🚨</span><b>SOS</b><span>Alertez votre groupe en un geste en cas de problème.</span></div>
+      <div class="feature"><span class="ico">🛡️</span><b>Clubs</b><span>Votre club, ses membres, sa discussion et ses photos.</span></div>
+      <div class="feature"><span class="ico">🌙</span><b>Mode solo</b><span>Vos proches savent que vous êtes bien arrivé.</span></div>
+      <div class="feature"><span class="ico">🛒</span><b>Marketplace</b><span>Achetez et vendez motos, casques et équipements.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Aperçu</h2>
+    <div class="shots">
+      <img src="img/01_accueil.webp" alt="Écran d'accueil" width="180" height="390" loading="lazy">
+      <img src="img/02_balades.webp" alt="Liste des balades" width="180" height="390" loading="lazy">
+      <img src="img/04_clubs.webp" alt="Clubs" width="180" height="390" loading="lazy">
+      <img src="img/06_messages.webp" alt="Messages" width="180" height="390" loading="lazy">
+      <img src="img/13_mode_solo.webp" alt="Mode solo" width="180" height="390" loading="lazy">
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Comment mettre à jour l'application ?</summary><p>Revenez sur cette page et téléchargez la dernière version, puis installez-la par-dessus l'ancienne. Votre compte et vos données sont conservés.</p></details>
+    <details><summary>Est-ce gratuit ?</summary><p>Oui. Rider Group est gratuit, sans publicité, et ne contient aucun achat.</p></details>
+    <details><summary>J'ai un iPhone</summary><p>Utilisez la <a href="app/">version web</a> : dans Safari, touchez Partager → « Sur l'écran d'accueil » pour l'installer comme une application.</p></details>
+    <details><summary>Besoin d'aide ?</summary><p>Consultez le <a href="guide.html">guide d'utilisation</a> ou écrivez à <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>.</p></details>
+  </section>
+
+  <div class="cta-bottom">
+    <a class="btn btn-main" id="download2" href="https://github.com/pixel-blackcode/Raider_APP/releases/latest/download/rider-group.apk" download>Télécharger pour Android</a>
+  </div>
+</main>
+
+<footer class="wrap">
+  <nav><a href="guide.html">Guide</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions</a><a href="suppression-compte.html">Supprimer son compte</a></nav>
+  © Rider Group · by OpenSphere
+</footer>
+
+<script>
+  (function () {
+    var ua = navigator.userAgent || '';
+    if (!/Android/i.test(ua) && !/iPhone|iPad/i.test(ua)) {
+      document.getElementById('desktop').style.display = 'block';
+    }
+    // Version publiée (API publique GitHub) ; la page fonctionne sans.
+    fetch('https://api.github.com/repos/pixel-blackcode/Raider_APP/releases/latest')
+      .then(function (r) {
+        if (r.status === 404) return { none: true };
+        return r.ok ? r.json() : null;
+      })
+      .then(function (rel) {
+        var meta = document.getElementById('meta');
+        if (!rel) return;
+        if (rel.none) {
+          meta.textContent = 'Bientôt disponible : la première version est en préparation.';
+          ['download', 'download2'].forEach(function (id) {
+            var a = document.getElementById(id);
+            a.setAttribute('aria-disabled', 'true');
+            a.removeAttribute('href');
+          });
+          return;
+        }
+        var apk = (rel.assets || []).filter(function (a) { return a.name === 'rider-group.apk'; })[0];
+        var m = /android-v([^-]+)-(\d+)/.exec(rel.tag_name || '');
+        var parts = [];
+        if (m) parts.push('Version ' + m[1] + ' (' + m[2] + ')');
+        if (apk) parts.push(Math.round(apk.size / 1048576) + ' Mo');
+        if (rel.published_at) {
+          parts.push('mise à jour le ' + new Date(rel.published_at).toLocaleDateString('fr-FR',
+            { day: 'numeric', month: 'long', year: 'numeric' }));
+        }
+        if (parts.length) meta.textContent = parts.join(' · ');
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>

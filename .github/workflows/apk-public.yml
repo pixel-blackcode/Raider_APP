@@ -1,0 +1,125 @@
+name: Publier l'APK (site)
+
+# Lancement manuel : Actions → « Publier l'APK (site) » → Run workflow.
+# Construit l'APK Android de production (signé avec la clé de production) et
+# le publie comme « Release » GitHub. La page https://ridergroup.app/telecharger
+# pointe toujours vers la dernière version publiée :
+#   https://github.com/<dépôt>/releases/latest/download/rider-group.apk
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Nouveautés de cette version (facultatif, affichées sur la page)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-public
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    name: APK public
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: Dépôts Gradle de secours
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/repos.gradle <<'GRADLE'
+          beforeSettings { settings ->
+            settings.pluginManagement.repositories {
+              gradlePluginPortal()
+              mavenCentral()
+              google()
+            }
+          }
+          GRADLE
+
+      - name: Configuration Firebase (notifications)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          test -n "$GOOGLE_SERVICES_JSON" || { echo "::error::Secret GOOGLE_SERVICES_JSON absent."; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      - name: Clé de signature de production (obligatoire)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Secrets ANDROID_* absents."; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/rider-release.jks"
+          {
+            echo "RIDER_KEYSTORE_PATH=$RUNNER_TEMP/rider-release.jks"
+            echo "RIDER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "RIDER_KEY_ALIAS=$KEY_ALIAS"
+            echo "RIDER_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build APK
+        env:
+          SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
+        run: |
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY"
+          # Toujours supérieur aux APK de test et aux .aab : la nouvelle
+          # version s'installe par-dessus l'ancienne (même clé de signature).
+          BUILD_NUMBER=$((20000 + GITHUB_RUN_NUMBER))
+          VERSION=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          MEDIA_BASE_URL="$(scripts/media_url.sh)"
+          build() {
+            flutter build apk --release \
+              --build-number="$BUILD_NUMBER" \
+              --dart-define=APP_ENV=prod \
+              --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
+              --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
+              --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
+              --dart-define=SITE_URL="${SITE_DOMAIN:+https://$SITE_DOMAIN}" \
+              --dart-define=APP_BUILD="${GITHUB_SHA::7}"
+          }
+          build || { sleep 30; build; }
+          mv build/app/outputs/flutter-apk/app-release.apk rider-group.apk
+          sha256sum rider-group.apk | tee rider-group.apk.sha256
+
+      - name: Publication (Release GitHub, dernière version)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          TAG="android-v${VERSION}-${BUILD_NUMBER}"
+          {
+            echo "Rider Group ${VERSION} (Android, version ${BUILD_NUMBER})."
+            if [ -n "$NOTES" ]; then echo; echo "$NOTES"; fi
+            echo
+            echo "Téléchargement : https://ridergroup.app/telecharger"
+          } > notes.md
+          gh release create "$TAG" rider-group.apk rider-group.apk.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Rider Group ${VERSION} (Android ${BUILD_NUMBER})" \
+            --notes-file notes.md \
+            --latest
+          echo "Publié : $TAG — https://ridergroup.app/telecharger" >> "$GITHUB_STEP_SUMMARY"
