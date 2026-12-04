@@ -70,7 +70,13 @@ class AppConfig {
 
   /// Pages publiques (GitHub Pages) : politique de confidentialité,
   /// conditions d'utilisation, suppression de compte.
-  static const legalBaseUrl = 'https://pixel-blackcode.github.io/Raider_APP';
+  /// Adresse du site : `--dart-define=SITE_URL=https://<domaine>` (variable
+  /// GitHub `SITE_DOMAIN`) ; sinon l'adresse GitHub Pages d'origine, qui
+  /// redirige vers le domaine une fois celui-ci branché.
+  static const _siteUrl = String.fromEnvironment('SITE_URL');
+  static const legalBaseUrl = _siteUrl == ''
+      ? 'https://pixel-blackcode.github.io/Raider_APP'
+      : _siteUrl;
   static const privacyPolicyUrl = '$legalBaseUrl/confidentialite.html';
   static const termsUrl = '$legalBaseUrl/conditions.html';
   static const guideUrl = '$legalBaseUrl/guide.html';

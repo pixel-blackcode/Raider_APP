@@ -212,3 +212,31 @@ Une seule fois, dans la console Firebase (même projet que l'app Android) :
 5. Sur le téléphone : ouvrir la version web (sur iPhone, depuis l'icône ajoutée
    à l'écran d'accueil) → Profil → Paramètres → Notifications sur ce navigateur
    → Activer.
+
+## Nom de domaine (D-83)
+
+Le site (pages publiques, tableau de bord de l'équipe, version web `/app/`)
+passe de `pixel-blackcode.github.io/Raider_APP` au domaine de Rider Group.
+
+1. **Acheter** le domaine : Cloudflare → *Domain Registration → Register
+   Domains* (prix coûtant, renouvellement automatique conseillé).
+2. **Protéger** le domaine sur GitHub : *photo de profil → Settings → Pages →
+   Add a domain* → ajouter l'enregistrement **TXT** indiqué dans Cloudflare
+   (*DNS → Records*), puis *Verify*.
+3. **DNS Cloudflare** (*DNS → Records*), proxy **désactivé** (nuage gris) :
+   - 4 enregistrements **A** pour `@` : `185.199.108.153`, `185.199.109.153`,
+     `185.199.110.153`, `185.199.111.153` ;
+   - **CNAME** `www` → `pixel-blackcode.github.io`.
+4. **GitHub** → dépôt → *Settings → Pages → Custom domain* : saisir le domaine →
+   *Save* ; quand le certificat est prêt, cocher **Enforce HTTPS**.
+5. **Variable GitHub** `SITE_DOMAIN` = le domaine (sans `https://`), puis
+   relancer « Tableau de bord web » : la version web est alors à
+   `https://<domaine>/app/`.
+6. **Supabase** → *Authentication → URL Configuration → Redirect URLs* :
+   ajouter `https://<domaine>/app/**` (liens de confirmation et de mot de passe
+   depuis la version web).
+7. **Notifications web** : secret Supabase `APP_WEB_URL` =
+   `https://<domaine>/app/` (fonction `send-push`). Chaque navigateur doit
+   réactiver les notifications une fois (nouvelle adresse).
+
+L'ancienne adresse GitHub Pages redirige automatiquement vers le domaine.

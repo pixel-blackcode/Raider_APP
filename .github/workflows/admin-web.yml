@@ -59,9 +59,16 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
         run: |
           flutter pub get
-          BASE="/${GITHUB_REPOSITORY#*/}/app/"
+          # Domaine personnalisé (variable SITE_DOMAIN) : site à la racine.
+          if [ -n "$SITE_DOMAIN" ]; then
+            BASE="/app/"; SITE_URL="https://$SITE_DOMAIN"
+          else
+            BASE="/${GITHUB_REPOSITORY#*/}/app/"
+            SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          fi
           # Numéro et identifiant du projet Firebase : variables, sinon lus
           # dans google-services.json (valeurs publiques).
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
@@ -94,6 +101,7 @@ jobs:
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
             --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
             --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
+            --dart-define=SITE_URL="$SITE_URL" \
             --dart-define=APP_BUILD="web-${GITHUB_SHA::7}"
           # Ancien service de cache Flutter remplacé par une version qui se
           # supprime (les navigateurs chargent ensuite toujours la dernière version).
@@ -101,10 +109,13 @@ jobs:
           rm -f build/web/flutter_service_worker_reset.js
           rm -rf admin_web/app && cp -r build/web admin_web/app
 
-      - name: Adresse de contact dans les pages publiques
+      - name: Adresse de contact et domaine dans les pages publiques
         env:
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-        run: node scripts/contact_email.mjs admin_web
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+        run: |
+          [ -n "$SITE_DOMAIN" ] || SITE_DOMAIN="${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          SITE_HOST="$SITE_DOMAIN" node scripts/contact_email.mjs admin_web
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 

@@ -181,6 +181,7 @@ jobs:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
         run: |
           MEDIA_BASE_URL="$(scripts/media_url.sh)"
           build() {
@@ -191,6 +192,7 @@ jobs:
               --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
               --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
               --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
+              --dart-define=SITE_URL="${SITE_DOMAIN:+https://$SITE_DOMAIN}" \
               --dart-define=APP_BUILD="${GITHUB_SHA::7}"
           }
           # Une nouvelle tentative si un téléchargement échoue.
