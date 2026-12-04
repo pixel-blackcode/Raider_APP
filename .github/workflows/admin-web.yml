@@ -95,6 +95,10 @@ jobs:
             --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
             --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
             --dart-define=APP_BUILD="web-${GITHUB_SHA::7}"
+          # Ancien service de cache Flutter remplacé par une version qui se
+          # supprime (les navigateurs chargent ensuite toujours la dernière version).
+          cp web/flutter_service_worker_reset.js build/web/flutter_service_worker.js
+          rm -f build/web/flutter_service_worker_reset.js
           rm -rf admin_web/app && cp -r build/web admin_web/app
 
       - name: Adresse de contact dans les pages publiques

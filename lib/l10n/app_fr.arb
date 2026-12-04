@@ -2168,5 +2168,13 @@
   "settingsWebPushOn": "Activées sur ce navigateur ✅",
   "settingsWebPushRefused": "Autorisation refusée ou impossible. Sur iPhone : ajoutez d'abord Rider Group à l'écran d'accueil (Partager → Sur l'écran d'accueil), puis réessayez depuis l'icône.",
   "settingsWebPushUnavailable": "Pas encore disponibles dans cette version web.",
-  "settingsWebPushEnable": "Activer"
+  "settingsWebPushEnable": "Activer",
+  "settingsWebPushError": "Activation impossible ({detail}). Réessayez ; si le problème continue, envoyez une capture de cet écran.",
+  "@settingsWebPushError": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
 }

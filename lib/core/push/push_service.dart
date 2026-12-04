@@ -234,13 +234,34 @@ class PushRegistrar {
 
   /// Activation demandée par un geste (bouton) : nécessaire sur certains
   /// navigateurs (Safari / iPhone) pour afficher la demande d'autorisation.
-  /// Retourne true si ce navigateur ou ce téléphone est bien enregistré.
-  Future<bool> enable() async {
+  /// Retourne null si ce navigateur ou ce téléphone est bien enregistré,
+  /// sinon la raison de l'échec (affichée pour le diagnostic).
+  Future<PushEnableFailure?> enable() async {
     final push = _ref.read(pushMessagingProvider);
-    if (!await push.init()) return false;
+    if (!await push.init()) return const PushEnableFailure.unavailable();
+    if (_ref.read(currentUserIdProvider) == null || _client == null) {
+      return const PushEnableFailure.error('session');
+    }
+    try {
+      if (!await push.requestPermission()) {
+        return const PushEnableFailure.permission();
+      }
+      _token ??= await push.token();
+      if (_token == null) return const PushEnableFailure.error('token');
+    } catch (error) {
+      debugPrint('[Push] activation impossible : $error');
+      return PushEnableFailure.error(_short(error));
+    }
     _registeredFor = null;
     await _sync();
-    return _registeredFor != null;
+    return _registeredFor != null
+        ? null
+        : const PushEnableFailure.error('register');
+  }
+
+  static String _short(Object error) {
+    final text = error.toString().replaceAll(RegExp(r'\s+'), ' ');
+    return text.length > 160 ? '${text.substring(0, 160)}…' : text;
   }
 
   /// À appeler AVANT la déconnexion (le serveur exige la session).
@@ -270,3 +291,13 @@ final pushRegistrarProvider = Provider<PushRegistrar>((ref) {
   ref.onDispose(r.dispose);
   return r;
 });
+
+/// Raison d'un échec d'activation des notifications.
+class PushEnableFailure {
+  const PushEnableFailure.unavailable() : kind = 'unavailable', detail = null;
+  const PushEnableFailure.permission() : kind = 'permission', detail = null;
+  const PushEnableFailure.error(String this.detail) : kind = 'error';
+
+  final String kind;
+  final String? detail;
+}

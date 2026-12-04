@@ -183,14 +183,16 @@ class _WebPushTile extends ConsumerStatefulWidget {
 class _WebPushTileState extends ConsumerState<_WebPushTile> {
   bool _busy = false;
   bool? _enabled;
+  String? _error;
 
   Future<void> _enable() async {
     setState(() => _busy = true);
-    final ok = await ref.read(pushRegistrarProvider).enable();
+    final failure = await ref.read(pushRegistrarProvider).enable();
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _enabled = ok;
+      _enabled = failure == null;
+      _error = failure?.kind == 'error' ? failure!.detail : null;
     });
   }
 
@@ -208,6 +210,8 @@ class _WebPushTileState extends ConsumerState<_WebPushTile> {
             ? l10n.settingsWebPushUnavailable
             : _enabled == true
             ? l10n.settingsWebPushOn
+            : _error != null
+            ? l10n.settingsWebPushError(_error!)
             : _enabled == false
             ? l10n.settingsWebPushRefused
             : l10n.settingsWebPushHint,

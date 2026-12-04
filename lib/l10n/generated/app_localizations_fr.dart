@@ -3852,4 +3852,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsWebPushEnable => 'Activer';
+
+  @override
+  String settingsWebPushError(String detail) {
+    return 'Activation impossible ($detail). Réessayez ; si le problème continue, envoyez une capture de cet écran.';
+  }
 }

@@ -6591,6 +6591,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Activer'**
   String get settingsWebPushEnable;
+
+  /// No description provided for @settingsWebPushError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activation impossible ({detail}). Réessayez ; si le problème continue, envoyez une capture de cet écran.'**
+  String settingsWebPushError(String detail);
 }
 
 class _AppLocalizationsDelegate
