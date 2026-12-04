@@ -81,6 +81,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: |
           # Numéro de version toujours supérieur à celui des APK de test.
           BUILD_NUMBER=$((10000 + GITHUB_RUN_NUMBER))
@@ -92,6 +93,7 @@ jobs:
               --dart-define=SUPABASE_URL="$SUPABASE_URL" \
               --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
               --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
+              --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
               --dart-define=APP_BUILD="${GITHUB_SHA::7}"
           }
           build || { sleep 30; build; }
@@ -141,6 +143,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
           FIREBASE_IOS_API_KEY: ${{ vars.FIREBASE_IOS_API_KEY }}
           FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
@@ -157,6 +160,7 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=APP_BUILD="${GITHUB_SHA::7}" \
             --dart-define=MEDIA_BASE_URL="$MEDIA_BASE_URL" \
+            --dart-define=CONTACT_EMAIL="$CONTACT_EMAIL" \
             --dart-define=FIREBASE_IOS_APP_ID="$FIREBASE_IOS_APP_ID" \
             --dart-define=FIREBASE_IOS_API_KEY="$FIREBASE_IOS_API_KEY" \
             --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" \

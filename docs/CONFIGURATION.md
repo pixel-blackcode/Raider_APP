@@ -173,3 +173,42 @@ Essai local : copier `admin_web/config.example.js` en `admin_web/config.js`
 - **Compilation de l'app** : `scripts/media_url.sh` vérifie que le Worker répond (`/health` → `{"ok":true}`) et passe son adresse en `MEDIA_BASE_URL` ; sinon l'app reste sur Supabase Storage.
 - **Renouveler le jeton Cloudflare** : Cloudflare → Profil → Jetons API → `rider-group-github` → Renouveler, puis mettre à jour le secret GitHub.
 - **Lancement** : après `scripts/purge_test_data.sql`, vider aussi le bucket R2 (Cloudflare → R2 → `rider-group-media` → supprimer les objets) en plus des buckets Supabase.
+
+## Adresse de contact (D-82)
+
+L'adresse affichée dans l'app (Paramètres → Contact) et sur les pages publiques
+(confidentialité, conditions, suppression de compte, guide) vient de la
+variable GitHub **`CONTACT_EMAIL`** (*Settings → Secrets and variables → Actions
+→ Variables*). Ne jamais y mettre une adresse personnelle.
+
+1. Acheter le domaine (conseillé : Cloudflare Registrar, au prix coûtant).
+2. Cloudflare → le domaine → **Email → Email Routing** → activer, puis créer
+   `contact@<domaine>` → *Send to* : la boîte personnelle du propriétaire
+   (confirmer le lien reçu). Les messages arrivent dans cette boîte ; l'adresse
+   personnelle n'est jamais visible.
+3. GitHub → variable `CONTACT_EMAIL` = `contact@<domaine>`.
+4. Relancer « Tableau de bord web » (pages + PWA) et l'APK / la publication.
+
+Sans variable : la ligne « Contact » est masquée et les pages affichent un texte
+neutre. Pour **répondre** depuis `contact@<domaine>` : Gmail → *Paramètres →
+Comptes → Envoyer des e-mails en tant que*, avec le SMTP du fournisseur
+d'e-mails (ex. Brevo, déjà prévu pour les e-mails d'inscription).
+
+## Notifications de la version web (D-80)
+
+Une seule fois, dans la console Firebase (même projet que l'app Android) :
+
+1. *Paramètres du projet → Général → Vos applications → Ajouter une application
+   → Web (`</>`)*, nom « Rider Group Web », sans Firebase Hosting. Noter
+   `apiKey` et `appId` affichés.
+2. *Paramètres du projet → Cloud Messaging → Configuration Web → Certificats Web
+   Push → Générer une paire de clés*. Copier la **clé** (longue, commence souvent
+   par `B`).
+3. GitHub → *Variables* : `FIREBASE_WEB_API_KEY` (apiKey), `FIREBASE_WEB_APP_ID`
+   (appId), `FIREBASE_WEB_VAPID_KEY` (clé de l'étape 2). Ce sont des valeurs
+   publiques (pas des secrets).
+4. Actions → **« Tableau de bord web »** → *Run workflow*. Le message « Variables
+   FIREBASE_WEB_* absentes » ne doit plus apparaître.
+5. Sur le téléphone : ouvrir la version web (sur iPhone, depuis l'icône ajoutée
+   à l'écran d'accueil) → Profil → Paramètres → Notifications sur ce navigateur
+   → Activer.

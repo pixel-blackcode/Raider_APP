@@ -157,12 +157,13 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () =>
                 ref.read(externalActionsProvider).openUrl(AppConfig.termsUrl),
           ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.mail_outline),
-            title: Text(l10n.legalContact),
-            subtitle: const Text(AppConfig.contactEmail),
-          ),
+          if (AppConfig.contactEmail.isNotEmpty)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.mail_outline),
+              title: Text(l10n.legalContact),
+              subtitle: const Text(AppConfig.contactEmail),
+            ),
         ],
       ),
     );

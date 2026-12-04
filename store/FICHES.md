@@ -52,7 +52,7 @@ moto,motard,balade,club,convoi,sos,sécurité,route,biker,garage,entretien,rdc,k
 - App Store : principale **Réseaux sociaux**, secondaire **Navigation**.
 
 ## Coordonnées
-- E-mail : mabikajoel2@gmail.com
+- E-mail : l'adresse de contact de l'équipe (variable GitHub `CONTACT_EMAIL`, ex. `contact@<domaine>`), jamais une adresse personnelle
 - Politique de confidentialité : https://pixel-blackcode.github.io/Raider_APP/confidentialite.html
 - Suppression de compte (Google Play) : https://pixel-blackcode.github.io/Raider_APP/suppression-compte.html
 - Guide d'utilisation (site d'assistance App Store) : https://pixel-blackcode.github.io/Raider_APP/guide.html

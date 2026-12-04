@@ -74,7 +74,11 @@ class AppConfig {
   static const privacyPolicyUrl = '$legalBaseUrl/confidentialite.html';
   static const termsUrl = '$legalBaseUrl/conditions.html';
   static const guideUrl = '$legalBaseUrl/guide.html';
-  static const contactEmail = 'mabikajoel2@gmail.com';
+
+  /// Adresse de contact publique de l'équipe (jamais une adresse personnelle).
+  /// Fournie au build : `--dart-define=CONTACT_EMAIL=contact@...` (variable
+  /// GitHub `CONTACT_EMAIL`). Vide : la ligne « Contact » est masquée.
+  static const contactEmail = String.fromEnvironment('CONTACT_EMAIL');
 
   /// Adresse de retour des liens envoyés par e-mail (confirmation,
   /// réinitialisation du mot de passe). À déclarer dans Supabase :
