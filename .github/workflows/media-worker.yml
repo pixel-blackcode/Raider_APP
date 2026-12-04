@@ -40,10 +40,16 @@ jobs:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Secret CLOUDFLARE_API_TOKEN ou variable CLOUDFLARE_ACCOUNT_ID absent."
-            exit 1
+          missing=0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Secret absent : CLOUDFLARE_API_TOKEN (onglet Secrets, Repository secrets)."
+            missing=1
           fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Variable absente : CLOUDFLARE_ACCOUNT_ID (onglet Variables, Repository variables)."
+            missing=1
+          fi
+          [ "$missing" = 0 ] || exit 1
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_KEY"
           npx --yes wrangler@4.162.0 deploy \
             --var "SUPABASE_URL:$SUPABASE_URL" \
