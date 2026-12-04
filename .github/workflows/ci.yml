@@ -180,8 +180,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
         run: |
           MEDIA_BASE_URL="$(scripts/media_url.sh)"
           build() {

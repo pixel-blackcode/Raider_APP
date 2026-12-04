@@ -71,11 +71,10 @@ class AppConfig {
   /// Pages publiques (GitHub Pages) : politique de confidentialité,
   /// conditions d'utilisation, suppression de compte.
   /// Adresse du site : `--dart-define=SITE_URL=https://<domaine>` (variable
-  /// GitHub `SITE_DOMAIN`) ; sinon l'adresse GitHub Pages d'origine, qui
-  /// redirige vers le domaine une fois celui-ci branché.
+  /// GitHub `SITE_DOMAIN`) ; sinon https://ridergroup.app (D-83).
   static const _siteUrl = String.fromEnvironment('SITE_URL');
   static const legalBaseUrl = _siteUrl == ''
-      ? 'https://pixel-blackcode.github.io/Raider_APP'
+      ? 'https://ridergroup.app'
       : _siteUrl;
   static const privacyPolicyUrl = '$legalBaseUrl/confidentialite.html';
   static const termsUrl = '$legalBaseUrl/conditions.html';
@@ -83,8 +82,11 @@ class AppConfig {
 
   /// Adresse de contact publique de l'équipe (jamais une adresse personnelle).
   /// Fournie au build : `--dart-define=CONTACT_EMAIL=contact@...` (variable
-  /// GitHub `CONTACT_EMAIL`). Vide : la ligne « Contact » est masquée.
-  static const contactEmail = String.fromEnvironment('CONTACT_EMAIL');
+  /// GitHub `CONTACT_EMAIL`), par défaut contact@ridergroup.app.
+  static const contactEmail = String.fromEnvironment(
+    'CONTACT_EMAIL',
+    defaultValue: 'contact@ridergroup.app',
+  );
 
   /// Adresse de retour des liens envoyés par e-mail (confirmation,
   /// réinitialisation du mot de passe). À déclarer dans Supabase :

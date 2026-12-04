@@ -199,7 +199,7 @@ Deno.serve(async (req) => {
   if (!tokens?.length) return Response.json({ sent: 0 });
 
   // Version web (PWA) : adresse de l'application, l'écran est dans l'ancre.
-  const webBase = Deno.env.get("APP_WEB_URL") ?? "https://pixel-blackcode.github.io/Raider_APP/app/";
+  const webBase = Deno.env.get("APP_WEB_URL") ?? "https://ridergroup.app/app/";
   const sa = JSON.parse(Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "{}");
   const bearer = await accessToken(sa);
   let sent = 0;

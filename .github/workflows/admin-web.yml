@@ -58,8 +58,8 @@ jobs:
           FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
         run: |
           flutter pub get
           # Domaine personnalisé (variable SITE_DOMAIN) : site à la racine.
@@ -111,8 +111,8 @@ jobs:
 
       - name: Adresse de contact et domaine dans les pages publiques
         env:
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
         run: |
           [ -n "$SITE_DOMAIN" ] || SITE_DOMAIN="${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           SITE_HOST="$SITE_DOMAIN" node scripts/contact_email.mjs admin_web

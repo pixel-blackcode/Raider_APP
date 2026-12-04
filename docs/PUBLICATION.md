@@ -7,7 +7,7 @@ paiements, formulaires) et ce que la CI fait toute seule.
 - Serveur : `rider-group-dev` sert aussi de production ; les données de test
   sont effacées juste avant le lancement (« Nettoyage avant lancement »).
 - Textes et images des fiches : `store/FICHES.md`, `store/*.png`.
-- Pages publiques : https://pixel-blackcode.github.io/Raider_APP/confidentialite.html,
+- Pages publiques : https://ridergroup.app/confidentialite.html,
   `conditions.html`, `suppression-compte.html`.
 
 ## 0. Avant tout lancement (serveur)

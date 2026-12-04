@@ -81,8 +81,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
         run: |
           # Numéro de version toujours supérieur à celui des APK de test.
           BUILD_NUMBER=$((10000 + GITHUB_RUN_NUMBER))
@@ -145,8 +145,8 @@ jobs:
         env:
           SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
-          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL || 'contact@ridergroup.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'ridergroup.app' }}
           FIREBASE_IOS_APP_ID: ${{ vars.FIREBASE_IOS_APP_ID }}
           FIREBASE_IOS_API_KEY: ${{ vars.FIREBASE_IOS_API_KEY }}
           FIREBASE_SENDER_ID: ${{ vars.FIREBASE_SENDER_ID }}
