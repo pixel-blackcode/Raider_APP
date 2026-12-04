@@ -91,7 +91,8 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           MEDIA_BASE_URL="$(scripts/media_url.sh)"
           build() {
-            flutter build apk --release \
+            flutter build apk --release --split-per-abi \
+              --target-platform android-arm,android-arm64 \
               --build-number="$BUILD_NUMBER" \
               --dart-define=APP_ENV=prod \
               --dart-define=SUPABASE_URL="$SUPABASE_URL" \
@@ -102,8 +103,14 @@ jobs:
               --dart-define=APP_BUILD="${GITHUB_SHA::7}"
           }
           build || { sleep 30; build; }
-          mv build/app/outputs/flutter-apk/app-release.apk rider-group.apk
-          sha256sum rider-group.apk | tee rider-group.apk.sha256
+          # Un fichier par type de téléphone (2 à 3 fois plus léger qu'un APK
+          # universel) : rider-group.apk = téléphones récents (64 bits, quasi
+          # tous), rider-group-armv7.apk = anciens téléphones 32 bits.
+          OUT=build/app/outputs/flutter-apk
+          mv "$OUT/app-arm64-v8a-release.apk" rider-group.apk
+          mv "$OUT/app-armeabi-v7a-release.apk" rider-group-armv7.apk
+          sha256sum rider-group.apk rider-group-armv7.apk | tee rider-group.sha256
+          ls -lh rider-group*.apk | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Publication (Release GitHub, dernière version)
         env:
@@ -117,7 +124,7 @@ jobs:
             echo
             echo "Téléchargement : https://ridergroup.app/telecharger"
           } > notes.md
-          gh release create "$TAG" rider-group.apk rider-group.apk.sha256 \
+          gh release create "$TAG" rider-group.apk rider-group-armv7.apk rider-group.sha256 \
             --target "$GITHUB_SHA" \
             --title "Rider Group ${VERSION} (Android ${BUILD_NUMBER})" \
             --notes-file notes.md \
