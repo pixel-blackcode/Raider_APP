@@ -13,8 +13,8 @@
 --         notifications, journal de l'équipe).
 --
 -- Les fichiers (photos, factures, pièces) ne peuvent pas être supprimés en
--- SQL : vider ensuite chaque bucket dans Supabase → Storage (voir
--- docs/PUBLICATION.md, « Nettoyage avant lancement »).
+-- SQL : vider ensuite chaque bucket dans Supabase → Storage et le bucket R2
+-- rider-group-media dans Cloudflare (voir docs/PUBLICATION.md).
 -- =============================================================================
 begin;
 
@@ -32,7 +32,7 @@ truncate table
   public.shops, public.events, public.motorcycles, public.solo_trips, public.solo_contacts,
   public.badge_awards, public.challenges, public.monthly_awards, public.account_suspensions,
   public.content_reports, public.app_feedback, public.notifications, public.user_blocks,
-  public.rider_verification_requests, private.audit_logs
+  public.rider_verification_requests, public.media_objects, private.audit_logs
   cascade;
 
 -- 2. Comptes de test (tout sauf les administrateurs) et ce qui leur reste lié.
@@ -41,7 +41,7 @@ delete from auth.users u
 
 -- 3. Les administrateurs repartent comme des motards non vérifiés et sans
 --    statistiques (leurs badges seront recalculés à leurs premières actions).
-update public.profiles set verified_at = null, verified_until = null;
+update public.profiles set verified_at = null, verified_until = null, avatar_path = null;
 
 -- Contrôle : il ne reste que les administrateurs.
 select (select count(*) from public.profiles) as profils_restants,
