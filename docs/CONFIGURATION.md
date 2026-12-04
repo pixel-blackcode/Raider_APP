@@ -161,3 +161,15 @@ Site statique dans `admin_web/`, publié par le workflow « Tableau de bord web 
 
 Essai local : copier `admin_web/config.example.js` en `admin_web/config.js`
 (ignoré par git), puis servir le dossier (`python3 -m http.server`).
+
+## Photos sur Cloudflare R2 (D-81)
+
+- **Bucket R2** : `rider-group-media` (compte Cloudflare du propriétaire).
+- **Worker** : `rider-media`, `https://rider-media.ridergroup.workers.dev` ; code dans `workers/rider-media/`, tests `node --test workers/rider-media/test/index.test.js`.
+- **Déploiement** : workflow « Worker photos (Cloudflare R2) », à chaque modification du Worker ou à la demande (Actions → Run workflow).
+  - Secret GitHub : `CLOUDFLARE_API_TOKEN` (jeton `rider-group-github` : Workers Scripts et Workers R2 Storage en modification, limité au compte).
+  - Variables GitHub : `CLOUDFLARE_ACCOUNT_ID`, `DEV_SUPABASE_URL`, `DEV_SUPABASE_PUBLISHABLE_KEY`.
+- **Aucun secret dans le Worker** : il transmet le jeton de session aux fonctions SQL `media_*`, qui vérifient les droits.
+- **Compilation de l'app** : `scripts/media_url.sh` vérifie que le Worker répond (`/health` → `{"ok":true}`) et passe son adresse en `MEDIA_BASE_URL` ; sinon l'app reste sur Supabase Storage.
+- **Renouveler le jeton Cloudflare** : Cloudflare → Profil → Jetons API → `rider-group-github` → Renouveler, puis mettre à jour le secret GitHub.
+- **Lancement** : après `scripts/purge_test_data.sql`, vider aussi le bucket R2 (Cloudflare → R2 → `rider-group-media` → supprimer les objets) en plus des buckets Supabase.
