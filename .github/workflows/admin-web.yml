@@ -40,7 +40,7 @@ jobs:
           node -e 'const fs=require("fs");fs.writeFileSync("admin_web/config.js","window.RIDER_CONFIG = "+JSON.stringify({url:process.env.SUPABASE_URL,key:process.env.SUPABASE_KEY})+";\n")'
           rm -f admin_web/config.example.js
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: 3.47.9
