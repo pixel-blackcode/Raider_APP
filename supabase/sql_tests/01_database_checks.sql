@@ -51,13 +51,15 @@ begin
     raise exception 'SECURITY DEFINER sans search_path : %', offending;
   end if;
 
-  -- 5. Aucune fonction de l'application n'est exécutable par le rôle anonyme.
+  -- 5. Aucune fonction de l'application n'est exécutable par le rôle anonyme,
+  --    sauf l'aperçu des liens partagés (D-84, contenu public uniquement).
   select string_agg(p.oid::regprocedure::text, ', ')
     into offending
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
    where n.nspname in ('public', 'private')
      and has_function_privilege('anon', p.oid, 'EXECUTE')
+     and p.oid::regprocedure::text <> 'share_preview(text,uuid)'
      and not exists (select 1 from pg_depend d
                       where d.objid = p.oid and d.deptype = 'e');
   if offending is not null then

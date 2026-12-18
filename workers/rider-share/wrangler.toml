@@ -1,0 +1,26 @@
+# Worker « rider-share » : liens partagés (go.ridergroup.app, D-84).
+# Déployé par .github/workflows/share-worker.yml (jeton CLOUDFLARE_API_TOKEN).
+# Aucun secret ici : SUPABASE_URL et SUPABASE_KEY (clé publique) sont passés
+# au déploiement. Le domaine go.ridergroup.app est rattaché une fois dans le
+# tableau de bord Cloudflare (Workers → rider-share → Domains & Routes).
+name = "rider-share"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+# Lecture seule des photos (même bucket que rider-media).
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "rider-group-media"
+
+[vars]
+SITE_URL = "https://ridergroup.app"
+ANDROID_PACKAGE = "com.ridergroup.rider_group"
+# Empreinte SHA-256 du certificat de signature de l'APK (publique).
+# Ajouter, séparée par une virgule, celle de Google Play (App Signing) le jour
+# de la publication sur le Play Store.
+ANDROID_CERT_SHA256 = "76:CC:BB:E7:92:F2:04:B8:99:9D:F5:2E:C1:E7:94:9B:85:91:E7:B8:D2:F3:28:4F:50:2A:FD:31:87:99:0F:29"
+
+[observability]
+enabled = true

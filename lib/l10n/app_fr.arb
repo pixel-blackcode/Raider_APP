@@ -2176,5 +2176,36 @@
         "type": "String"
       }
     }
+  },
+  "shareAction": "Partager",
+  "shareTitle": "Partager sur…",
+  "shareWhatsApp": "WhatsApp",
+  "shareFacebook": "Facebook",
+  "shareCopyLink": "Copier le lien",
+  "shareMore": "Autres applications",
+  "shareLinkCopied": "Lien copié. Collez-le dans WhatsApp, Facebook…",
+  "shareClubMessage": "Rejoins le club {name} sur Rider Group 🏍️",
+  "@shareClubMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRideMessage": "Balade « {title} » sur Rider Group : rejoins le convoi 🏍️",
+  "@shareRideMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePostMessage": "Regarde la publication de {author} sur Rider Group 🏍️",
+  "@sharePostMessage": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -240,3 +240,20 @@ passe de `pixel-blackcode.github.io/Raider_APP` au domaine de Rider Group.
    réactiver les notifications une fois (nouvelle adresse).
 
 L'ancienne adresse GitHub Pages redirige automatiquement vers le domaine.
+
+## Liens partagés (D-84)
+
+1. **Fonction SQL** `public.share_preview` (migration `20261218000000_share_previews.sql`).
+2. **Worker `rider-share`** : déployé par le workflow « Worker liens partagés »
+   (mêmes secret et variables que le Worker photos). Il lit les photos du bucket
+   R2 `rider-group-media`.
+3. **Domaine, une seule fois** : Cloudflare → Workers & Pages → `rider-share` →
+   Settings → Domains & Routes → Add → Custom domain → `go.ridergroup.app`.
+   Vérification : `https://go.ridergroup.app/health` répond `{"ok":true}`.
+4. **Android** : l'empreinte SHA-256 du certificat de signature est dans
+   `workers/rider-share/wrangler.toml` (`ANDROID_CERT_SHA256`). Le jour de la
+   publication sur Google Play, ajouter (séparée par une virgule) l'empreinte
+   « App signing key » de la Play Console, sinon les liens s'ouvriront dans le
+   navigateur au lieu de l'application.
+5. Adresse des liens changeable sans code : `--dart-define=SHARE_URL=https://...`.
+

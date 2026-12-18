@@ -114,6 +114,13 @@ class AppConfig {
   /// s'il répond (`scripts/media_url.sh`). Vide : Supabase Storage.
   static const mediaBaseUrl = String.fromEnvironment('MEDIA_BASE_URL');
 
+  /// Liens partagés vers WhatsApp, Facebook… (D-84) : Worker « rider-share ».
+  /// `--dart-define=SHARE_URL=https://...` ; par défaut https://go.ridergroup.app.
+  static const _shareUrl = String.fromEnvironment('SHARE_URL');
+  static const shareBaseUrl = _shareUrl == ''
+      ? 'https://go.ridergroup.app'
+      : _shareUrl;
+
   /// Style de carte MapLibre (tuiles OpenStreetMap, décision D-34).
   /// Par défaut : OpenFreeMap, gratuit, sans clé, usage commercial permis.
   /// Remplaçable sans modifier le code : `--dart-define=MAP_STYLE_URL=...`.

@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/push/push_service.dart';
+import '../core/share/incoming_links.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_mode_controller.dart';
 import '../features/notifications/presentation/notification_bell.dart';
@@ -24,6 +25,8 @@ class _RiderGroupAppState extends ConsumerState<RiderGroupApp> {
     super.initState();
     // Notifications push : sans effet si Firebase n'est pas configuré.
     ref.read(pushRegistrarProvider).start();
+    // Liens partagés (go.ridergroup.app) ouverts dans l'application.
+    ref.read(incomingLinksProvider).start();
   }
 
   @override

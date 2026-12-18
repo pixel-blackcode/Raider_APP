@@ -3857,4 +3857,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String settingsWebPushError(String detail) {
     return 'Activation impossible ($detail). Réessayez ; si le problème continue, envoyez une capture de cet écran.';
   }
+
+  @override
+  String get shareAction => 'Partager';
+
+  @override
+  String get shareTitle => 'Partager sur…';
+
+  @override
+  String get shareWhatsApp => 'WhatsApp';
+
+  @override
+  String get shareFacebook => 'Facebook';
+
+  @override
+  String get shareCopyLink => 'Copier le lien';
+
+  @override
+  String get shareMore => 'Autres applications';
+
+  @override
+  String get shareLinkCopied =>
+      'Lien copié. Collez-le dans WhatsApp, Facebook…';
+
+  @override
+  String shareClubMessage(String name) {
+    return 'Rejoins le club $name sur Rider Group 🏍️';
+  }
+
+  @override
+  String shareRideMessage(String title) {
+    return 'Balade « $title » sur Rider Group : rejoins le convoi 🏍️';
+  }
+
+  @override
+  String sharePostMessage(String author) {
+    return 'Regarde la publication de $author sur Rider Group 🏍️';
+  }
 }

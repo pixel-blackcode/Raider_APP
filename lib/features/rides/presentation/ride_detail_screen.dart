@@ -7,6 +7,8 @@ import '../../../core/errors/app_exception.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/geo/point_picker.dart';
 import '../../../core/media/media_repository.dart';
+import '../../../core/share/share_links.dart';
+import '../../../core/share/share_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/async_value_view.dart';
@@ -55,6 +57,20 @@ class RideDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(value?.ride.title ?? l10n.ridesTitle),
         actions: [
+          if (value != null && value.ride.status != RideStatus.draft)
+            Builder(
+              builder: (context) => IconButton(
+                key: const Key('ride-share'),
+                tooltip: l10n.shareAction,
+                icon: const Icon(Icons.share_outlined),
+                onPressed: () => shareContent(
+                  context,
+                  kind: ShareKind.ride,
+                  id: rideId,
+                  message: l10n.shareRideMessage(value.ride.title),
+                ),
+              ),
+            ),
           if (canEdit)
             IconButton(
               key: const Key('ride-edit'),

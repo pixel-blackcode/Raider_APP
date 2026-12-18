@@ -6597,6 +6597,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Activation impossible ({detail}). Réessayez ; si le problème continue, envoyez une capture de cet écran.'**
   String settingsWebPushError(String detail);
+
+  /// No description provided for @shareAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get shareAction;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager sur…'**
+  String get shareTitle;
+
+  /// No description provided for @shareWhatsApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get shareWhatsApp;
+
+  /// No description provided for @shareFacebook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facebook'**
+  String get shareFacebook;
+
+  /// No description provided for @shareCopyLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier le lien'**
+  String get shareCopyLink;
+
+  /// No description provided for @shareMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres applications'**
+  String get shareMore;
+
+  /// No description provided for @shareLinkCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien copié. Collez-le dans WhatsApp, Facebook…'**
+  String get shareLinkCopied;
+
+  /// No description provided for @shareClubMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejoins le club {name} sur Rider Group 🏍️'**
+  String shareClubMessage(String name);
+
+  /// No description provided for @shareRideMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Balade « {title} » sur Rider Group : rejoins le convoi 🏍️'**
+  String shareRideMessage(String title);
+
+  /// No description provided for @sharePostMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Regarde la publication de {author} sur Rider Group 🏍️'**
+  String sharePostMessage(String author);
 }
 
 class _AppLocalizationsDelegate

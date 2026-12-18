@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router/app_routes.dart';
 import '../../../core/errors/error_messages.dart';
 import '../../../core/media/media_repository.dart';
+import '../../../core/share/share_links.dart';
+import '../../../core/share/share_sheet.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/dialogs.dart';
@@ -297,6 +299,25 @@ class _PostCardState extends ConsumerState<PostCard> {
                     onTap: () => _react(kind),
                   ),
                 const Spacer(),
+                if (p.audience == PostAudience.public && !p.hidden)
+                  Builder(
+                    builder: (context) => IconButton(
+                      key: Key('post-share-${p.id}'),
+                      tooltip: l10n.shareAction,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      color: theme.colorScheme.onSurfaceVariant,
+                      icon: const Icon(Icons.share_outlined),
+                      onPressed: () => shareContent(
+                        context,
+                        kind: ShareKind.post,
+                        id: p.id,
+                        message: l10n.sharePostMessage(p.authorName),
+                      ),
+                    ),
+                  ),
                 TextButton.icon(
                   key: Key('post-comments-${p.id}'),
                   style: TextButton.styleFrom(

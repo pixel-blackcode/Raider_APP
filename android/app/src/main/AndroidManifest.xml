@@ -45,7 +45,21 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="com.ridergroup.ridergroup" android:host="auth-callback" />
             </intent-filter>
-            <!-- Les liens sont gérés par supabase_flutter, pas par le routeur. -->
+            <!-- Clubs, balades et publications partagés (D-84) : ouverts dans
+                 l'application si elle est installée. Vérification Android :
+                 https://go.ridergroup.app/.well-known/assetlinks.json -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="go.ridergroup.app" />
+                <data android:pathPrefix="/c/" />
+                <data android:pathPrefix="/b/" />
+                <data android:pathPrefix="/p/" />
+            </intent-filter>
+            <!-- Les liens sont gérés par supabase_flutter et par
+                 IncomingLinks (lib/core/share), pas par le routeur. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- Don't delete the meta-data below.
